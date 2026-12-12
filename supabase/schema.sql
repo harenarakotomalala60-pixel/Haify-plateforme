@@ -25,6 +25,7 @@ create table if not exists public.lesson_submissions (
   lesson_number int not null check (lesson_number between 1 and 16),
   answer text not null check (char_length(answer) <= 12000),
   feedback text,
+  details jsonb not null default '[]'::jsonb,
   score numeric(5,2) check (score between 0 and 100),
   created_at timestamptz not null default now()
 );
@@ -106,6 +107,7 @@ create table if not exists public.exam_submissions (
   domain_id text not null,
   answers jsonb not null,
   feedback text not null default '',
+  details jsonb not null default '[]'::jsonb,
   score numeric(5,2) not null check (score between 0 and 100),
   passed boolean not null default false,
   created_at timestamptz not null default now()
