@@ -1,33 +1,35 @@
-# HAIFY — Prototype complet de la plateforme éducative
+# HAIFY — Prototype de plateforme éducative
 
-Ce dépôt contient le prototype interactif de HAIFY, conçu pour être examiné avant toute publication publique.
+Branche de travail : `prototype/haify-complet`. La branche `main` reste inchangée et aucune publication publique n'a été effectuée.
 
-## Aperçu du prototype
-- Site responsive (mobile et ordinateur), interface française.
-- Accueil, catalogue de 6 domaines et programme de 16 leçons par domaine (96 entrées de programme).
-- Fiche de domaine, navigation entre leçons, objectifs, support pédagogique, exercice et correction indicative.
-- Écran d'évaluation finale en démonstration.
-- Espace apprenant, inscription/connexion en maquette.
-- Écran de paiement de démonstration avec MVola, Orange Money, Airtel Money et carte.
-- Maquette d'administration et indicateurs.
-- Prix affiché : 3 USD par mois et par domaine ; parcours de 6 mois.
+## Fonctionnalités visibles
+- Interface responsive en français.
+- 6 domaines, 16 entrées de programme par domaine (96 leçons prévues).
+- Parcours de 6 mois par domaine, à 3 USD/mois/domaine.
+- Navigation des leçons, objectifs, support, exercice et correction indicative.
+- Aperçu de l'évaluation finale, espace apprenant, inscription/connexion et administration en mode démonstration.
 
-## Lancer le prototype
+## Fondation technique ajoutée
+- `supabase/schema.sql` : tables profils, progression, soumissions et accès aux domaines.
+- Politiques Row Level Security pour cloisonner les données.
+- `api/tutor.js` : fonction serveur d'exemple qui vérifie la session Supabase avant d'appeler OpenAI.
+- `.env.example` : variables d'environnement nécessaires.
+- `DEPLOIEMENT.md` : étapes de configuration et de mise en service.
+
+## Paiement
+Aucun prestataire de paiement n'est intégré. Aucun paiement réel n'est accepté et aucun parcours de redirection n'est activé.
+
+## Limites à régler avant lancement
+- Les 96 intitulés de leçons existent, mais les supports pédagogiques complets et vérifiés restent à rédiger.
+- L'authentification, la sauvegarde de progression et l'administration doivent encore être raccordées à Supabase dans l'interface.
+- La fonction IA nécessite une clé API côté serveur, des quotas et des tests.
+- Le build et les tests doivent être exécutés après installation des dépendances.
+- Il faut ajouter les documents légaux, les procédures de confidentialité/suppression des données et les règles adaptées aux apprenants mineurs.
+
+## Démarrage local
 ```bash
 npm install
 npm run dev
-```
-Puis ouvrir l'adresse locale indiquée par Vite.
+``
 
-## Important : limites actuelles
-Ce prototype est une interface de démonstration. Il n'est pas encore un service prêt à recevoir des clients :
-- aucun compte n'est créé et aucune donnée n'est sauvegardée ;
-- aucun paiement réel n'est lancé ; Papi n'est pas encore connecté ;
-- les contenus pédagogiques sont des bases de démonstration, pas les 96 cours complets ;
-- le tuteur IA et la correction automatique ne sont pas connectés ;
-- il manque un backend sécurisé, une base de données, les règles d'accès, les webhooks de paiement, la protection des données, les tests et la validation juridique/opérationnelle.
-
-Les clés API de paiement et d'IA ne doivent jamais être placées dans le code du navigateur. Elles devront être conservées côté serveur.
-
-## Branche de revue
-`prototype/haify-complet` — la branche `main` n'est pas modifiée par ce prototype.
+Ne jamais exposer de clé privée ou de clé service-role dans le navigateur. Voir `DEPLOIEMENT.md` avant toute configuration.
