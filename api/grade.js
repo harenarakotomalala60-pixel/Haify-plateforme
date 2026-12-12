@@ -147,13 +147,13 @@ export default async function handler(req, res) {
     if (kind === 'exam') {
       const answers = Object.fromEntries(items.map((item, index) => [String(index), item.answer]));
       const { data: savedExam, error: saveError } = await adminDb.from('exam_submissions')
-        .insert({ user_id: user.id, domain_id: domainId, answers, feedback, score, passed })
+        .insert({ user_id: user.id, domain_id: domainId, answers, feedback, details, score, passed })
         .select('id,score,passed,created_at').single();
       if (saveError) return res.status(503).json({ error: 'La correction est prête, mais son enregistrement a échoué.' });
       saved = savedExam;
     } else {
       const { data: savedLesson, error: saveError } = await adminDb.from('lesson_submissions')
-        .insert({ user_id: user.id, domain_id: domainId, lesson_number: lessonNumber, answer: items[0].answer, feedback, score })
+        .insert({ user_id: user.id, domain_id: domainId, lesson_number: lessonNumber, answer: items[0].answer, feedback, details, score })
         .select('id,score,created_at').single();
       if (saveError) return res.status(503).json({ error: 'La correction est prête, mais son enregistrement a échoué.' });
       const { error: progressError } = await adminDb.from('lesson_progress').upsert({
