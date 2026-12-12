@@ -32,8 +32,7 @@ drop policy if exists "exam submissions own or admin" on public.exam_submissions
 create policy "exam submissions own or admin" on public.exam_submissions
 for select using (user_id = auth.uid() or public.is_haify_admin());
 drop policy if exists "exam submissions create own" on public.exam_submissions;
-create policy "exam submissions create own" on public.exam_submissions
-for insert with check (user_id = auth.uid());
+-- Les résultats d'examen sont insérés uniquement par l'API serveur.
 
 create table if not exists public.ai_usage (
   user_id uuid not null references auth.users(id) on delete cascade,
@@ -63,3 +62,8 @@ create index if not exists lesson_progress_user_domain_idx on public.lesson_prog
 create index if not exists lesson_submissions_user_created_idx on public.lesson_submissions(user_id, created_at desc);
 create index if not exists exam_submissions_user_created_idx on public.exam_submissions(user_id, created_at desc);
 create index if not exists domain_access_user_status_idx on public.domain_access(user_id, status);
+
+
+-- Empêcher les clients apprenants d'insérer eux-mêmes des notes ou résultats.
+drop policy if exists "submissions create own" on public.lesson_submissions;
+drop policy if exists "exam submissions create own" on public.exam_submissions;
