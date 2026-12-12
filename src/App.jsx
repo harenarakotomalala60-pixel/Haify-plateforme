@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { supabase, supabaseReady } from './lib/supabase.js';
 import { getLesson, getExam } from './data/curriculum.js';
-import { ArrowLeft, ArrowRight, BookOpen, Brain, CheckCircle2, ChevronDown, Clock3, GraduationCap, LayoutDashboard, LockKeyhole, LogIn, Menu, Search, ShieldCheck, Sparkles, Users, Wallet, X, BookMarked, ChartNoAxesColumnIncreasing, MessageCircle, Send, Award, LogOut, RefreshCw } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, Brain, CheckCircle2, ChevronDown, Clock3, GraduationCap, LayoutDashboard, LockKeyhole, LogIn, LogOut, Menu, Search, ShieldCheck, Sparkles, Users, Wallet, X, BookMarked, ChartNoAxesColumnIncreasing, MessageCircle, Send, Award, LogOut, RefreshCw } from 'lucide-react';
 
 const courses = [
  {id:'info',name:'Informatique',category:'TECHNOLOGIE',icon:'⌘',color:'mint',desc:'Comprendre le numérique, apprendre à programmer et maîtriser les outils informatiques.',topics:['Découvrir l’ordinateur et le numérique','Systèmes d’exploitation et fichiers','Internet et sécurité numérique','Algorithmique et logique','Variables et types de données','Conditions et décisions','Boucles et répétitions','Fonctions et modularité','HTML : structurer une page','CSS : mettre en forme','JavaScript : interactivité','Données et bases de données','Réseaux informatiques','Cybersécurité et bonnes pratiques','Créer un mini-projet web','Projet final et révision']},
@@ -146,7 +146,6 @@ function App(){
   if(missing){notify('Réponds à toutes les questions avant de soumettre.');return;}
   setBusy(true);setExamResult(null);
   try{
-   const items=finalExam.questions.map((q,i)=>({question:q[0],points:q[1],expected:q[2],answer:examAnswers[i]||''}));
    const {data:{session}}=await supabase.auth.getSession();
    const response=await fetch('/api/grade',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},body:JSON.stringify({kind:'exam',domainId:course.id,answers:examAnswers})});
    const result=await response.json();if(!response.ok)throw new Error(result.error||'Correction indisponible.');
@@ -168,7 +167,7 @@ function App(){
  return <div className="site">
   <header className="header"><button className="brand" onClick={()=>go('home')}><span className="brand-icon">H</span><span>HAIFY<small>APPRENDRE AUTREMENT</small></span></button>
    <button className="mobile-menu" onClick={()=>setMenu(!menu)}><Menu/></button>
-   <nav className={menu?'nav show':'nav'}>{nav.map(([id,label,Icon])=><button key={id} className={page===id?'nav-item active':'nav-item'} onClick={()=>go(id)}><Icon size={16}/>{label}</button>)}<button className="nav-item" onClick={()=>go('about')}>Notre vision</button>{userIsAdmin&&<button className="nav-item" onClick={()=>go('admin')}>Administration</button>}{user?<><button className="nav-item" onClick={()=>go('dashboard')}>{user.email}</button><button className="btn btn-outline" onClick={signOut}><LogOutIcon/> Déconnexion</button></>:<><button className="btn btn-outline" onClick={()=>{setAuthMode('connexion');go('auth')}}><LogIn size={16}/> Connexion</button><button className="btn btn-primary" onClick={()=>{setAuthMode('inscription');go('auth')}}>Commencer <ArrowRight size={16}/></button></>}</nav>
+   <nav className={menu?'nav show':'nav'}>{nav.map(([id,label,Icon])=><button key={id} className={page===id?'nav-item active':'nav-item'} onClick={()=>go(id)}><Icon size={16}/>{label}</button>)}<button className="nav-item" onClick={()=>go('about')}>Notre vision</button>{userIsAdmin&&<button className="nav-item" onClick={()=>go('admin')}>Administration</button>}{user?<><button className="nav-item" onClick={()=>go('dashboard')}>{user.email}</button><button className="btn btn-outline" onClick={signOut}><LogOut size={16}/> Déconnexion</button></>:<><button className="btn btn-outline" onClick={()=>{setAuthMode('connexion');go('auth')}}><LogIn size={16}/> Connexion</button><button className="btn btn-primary" onClick={()=>{setAuthMode('inscription');go('auth')}}>Commencer <ArrowRight size={16}/></button></>}</nav>
   </header>
   {toast&&<div className="toast">{toast}<button onClick={()=>setToast('')}><X size={15}/></button></div>}
   {!supabaseReady&&<div className="page-wrap"><div className="lesson-box">Mode démonstration : configure les variables Supabase pour activer les comptes, la sauvegarde et les évaluations.</div></div>}
@@ -190,6 +189,5 @@ function App(){
   <footer className="footer"><div className="brand"><span className="brand-icon">H</span><span>HAIFY<small>APPRENDRE AUTREMENT</small></span></div><span>© 2026 HAIFY · Prototype en préparation</span><div><button onClick={()=>go('about')}>À propos</button>{userIsAdmin&&<button onClick={()=>go('admin')}>Administration</button>}</div></footer>
  </div>;
 }
-function LogOutIcon(){return <LogIn size={16}/>}
 function CourseCard({c,onClick}){return <button className="course-card" onClick={onClick}><div className={'course-icon '+c.color}>{c.icon}</div><div className="eyebrow">{c.category}</div><h3>{c.name}</h3><p>{c.desc}</p><div className="course-card-foot"><span>16 leçons · 6 mois</span><span className="circle-arrow"><ArrowRight size={17}/></span></div><div className="course-card-price">3 $ <small>/ mois / domaine</small></div></button>}
 export default App;
