@@ -27,7 +27,10 @@ export default async function handler(req, res) {
   const body = req.body || {};
   const kind = body.kind === 'exam' ? 'exam' : 'lesson';
   const domain = typeof body.domain === 'string' ? body.domain.slice(0, 100) : 'Général';
+  const domainId = typeof body.domainId === 'string' ? body.domainId : '';
+  const allowedDomains = ['info', 'math', 'entrepreneur', 'langues', 'science', 'autonomie'];
   const title = typeof body.title === 'string' ? body.title.slice(0, 200) : 'Évaluation';
+  if (!allowedDomains.includes(domainId)) return res.status(400).json({ error: 'Domaine invalide.' });
   if (!Array.isArray(body.items) || body.items.length < 1 || body.items.length > MAX_ITEMS) {
     return res.status(400).json({ error: 'Nombre de questions invalide.' });
   }
@@ -109,7 +112,30 @@ export default async function handler(req, res) {
       return { index, points: item.points, score: Math.round(mastery * item.points) / 100, feedback: String(mark?.feedback || 'Réponse à revoir.') };
     });
     const score = Math.round((weighted / totalPoints) * 100);
-    return res.status(200).json({ score, feedback: String(graded.feedback || 'Correction terminée.'), details, totalPoints });
+    const feedback = String(graded.feedback || 'Correction terminée.');
+    let saved;
+    if (kind === 'exam') {
+      const passed = score >= 70;
+      const answers = Object.fromEntries(items.map((item, index) => [String(index), item.answer]));
+      const { data, error: saveError } = await supabase.from('exam_submissions')
+        .insert({ user_id: user.id, domain_id: domainId, answers, feedback, score, passed })
+        .select('id,score,passed,created_at').single();
+      if (saveError) return res.status(503).json({ error: 'La correction est prête, mais son enregistrement a échoué.' });
+      saved = data;
+    } else {
+      const itemAnswer = items[0].answer;
+      const { data, error: saveError } = await supabase.from('lesson_submissions')
+        .insert({ user_id: user.id, domain_id: domainId, lesson_number: Number(body.lessonNumber), answer: itemAnswer, feedback, score })
+        .select('id,score,created_at').single();
+      if (saveError) return res.status(503).json({ error: 'La correction est prête, mais son enregistrement a échoué.' });
+      const { error: progressError } = await supabase.from('lesson_progress').upsert({
+        user_id: user.id, domain_id: domainId, lesson_number: Number(body.lessonNumber),
+        completed: true, updated_at: new Date().toISOString()
+      }, { onConflict: 'user_id,domain_id,lesson_number' });
+      if (progressError) return res.status(503).json({ error: 'La réponse est enregistrée, mais la progression n’a pas pu être mise à jour.' });
+      saved = data;
+    }
+    return res.status(200).json({ score, feedback, details, totalPoints, saved, passed: kind === 'exam' ? score >= 70 : undefined });
   } catch {
     return res.status(500).json({ error: 'Impossible de réaliser la correction pour le moment.' });
   }
