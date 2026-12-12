@@ -124,7 +124,7 @@ function App() {
       <button className="mobile-toggle" onClick={() => setMobileOpen(!mobileOpen)} aria-label="Ouvrir le menu">{mobileOpen ? <X/> : <Menu/>}</button>
       <nav className={mobileOpen ? 'nav open' : 'nav'}>
         {['Accueil','Formations','À propos'].map(item => <button key={item} className={active === item ? 'nav-link active' : 'nav-link'} onClick={() => go(item)}>{item}</button>)}
-        {user ? <><button className="nav-login" onClick={() => go('Mon espace')}><UserCircle2 size={15}/> Mon espace</button>{isAdmin && <button className="nav-login" onClick={() => go('Administration')}><ShieldCheck size={15}/> Administration</button>}<button className="nav-login" onClick={signOut}><LogOut size={15}/> Déconnexion</button></> : <button className="nav-login" onClick={() => openAuth('login')}>Se connecter</button>}
+        {user ? <><button className="nav-login" onClick={() => go('Mon espace')}><UserCircle2 size={15}/> Mon espace</button>{isAdmin && <button className="nav-login" onClick={() => go('Administration')}><ShieldCheck size={15}/> Administration</button>}<button className="nav-login" onClick={signOut}><LogOut size={15}/> Déconnexion</button></> : <><button className="nav-login" onClick={() => openAuth('login')}>Se connecter</button><button className="nav-cta" onClick={() => openAuth('signup')}>Créer un compte <ArrowRight size={16}/></button></>}
         <button className="nav-cta" onClick={() => go('Formations')}>Découvrir les cours <ArrowRight size={16}/></button>
       </nav>
     </header>
