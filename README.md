@@ -1,31 +1,33 @@
-# HAIFY — Plateforme d’apprentissage
+# HAIFY — Prototype complet de la plateforme éducative
 
-HAIFY est une plateforme éducative conçue pour aider chacun à développer ses compétences et son autonomie.
+Ce dépôt contient le prototype interactif de HAIFY, conçu pour être examiné avant toute publication publique.
 
-## Première version
-- Page d'accueil responsive.
-- Catalogue de domaines de formation.
-- Présentation des parcours de six mois.
-- Tarif affiché : **3 $ par mois et par domaine**.
-- Page de présentation de la vision HAIFY.
-- Fiches de présentation des domaines.
+## Aperçu du prototype
+- Site responsive (mobile et ordinateur), interface française.
+- Accueil, catalogue de 6 domaines et programme de 16 leçons par domaine (96 entrées de programme).
+- Fiche de domaine, navigation entre leçons, objectifs, support pédagogique, exercice et correction indicative.
+- Écran d'évaluation finale en démonstration.
+- Espace apprenant, inscription/connexion en maquette.
+- Écran de paiement de démonstration avec MVola, Orange Money, Airtel Money et carte.
+- Maquette d'administration et indicateurs.
+- Prix affiché : 3 USD par mois et par domaine ; parcours de 6 mois.
 
-## Technologies
-- React
-- Vite
-- CSS
-- Lucide React
-
-## Lancer le projet
+## Lancer le prototype
 ```bash
 npm install
 npm run dev
 ```
+Puis ouvrir l'adresse locale indiquée par Vite.
 
-Pour générer la version de production : `npm run build`.
+## Important : limites actuelles
+Ce prototype est une interface de démonstration. Il n'est pas encore un service prêt à recevoir des clients :
+- aucun compte n'est créé et aucune donnée n'est sauvegardée ;
+- aucun paiement réel n'est lancé ; Papi n'est pas encore connecté ;
+- les contenus pédagogiques sont des bases de démonstration, pas les 96 cours complets ;
+- le tuteur IA et la correction automatique ne sont pas connectés ;
+- il manque un backend sécurisé, une base de données, les règles d'accès, les webhooks de paiement, la protection des données, les tests et la validation juridique/opérationnelle.
 
-## État du projet
-La version actuelle est un prototype d'interface. L'authentification, la base de données, les paiements réels, les contenus pédagogiques complets et l'intégration IA restent à développer. Aucun paiement n'est collecté dans cette version.
+Les clés API de paiement et d'IA ne doivent jamais être placées dans le code du navigateur. Elles devront être conservées côté serveur.
 
-## Langue
-Français (première langue de l'interface).
+## Branche de revue
+`prototype/haify-complet` — la branche `main` n'est pas modifiée par ce prototype.
