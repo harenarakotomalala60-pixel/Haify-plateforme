@@ -1,5 +1,4 @@
--- HAIFY curriculum seed: 96 lessons (16 per domain), published content.
--- Run after the initial schema migration.
+-- HAIFY curriculum seed: 96 lessons, 36 monthly assessments and 6 final exams.
 insert into public.lessons (domain_slug,title,summary,content_md,position,published)
 values
 ('informatique','Comprendre un ordinateur','Identifier les composants et distinguer matériel et logiciel.','## Objectifs
@@ -686,25 +685,6 @@ Nombre de clients potentiels, livres recherchés, prix concurrents, coûts de st
 **Question :** Pourquoi observer les concurrents ?
 
 **Réponse attendue :** Pour comprendre les alternatives existantes et identifier un positionnement réaliste.',4,true),
-('entrepreneuriat','Construire un persona utile','Créer un portrait fondé sur des observations, pas sur des stéréotypes.','## Objectifs
-Créer un portrait fondé sur des observations, pas sur des stéréotypes.
-
-## Cours
-Un persona résume un segment réel : contexte, objectifs, difficultés, critères de choix et habitudes. Il doit s’appuyer sur des données d’entretiens ou d’observation et être révisé lorsque de nouvelles informations arrivent.
-
-## Exemple expliqué
-Un persona pour des cours du soir peut être un salarié avec horaires variables qui recherche des séances flexibles.
-
-## Exercice pratique
-Crée un persona pour un service de cours de soutien en indiquant trois besoins et deux freins.
-
-## Corrigé détaillé
-Exemple : lycéenne avec emploi du temps chargé ; besoins : explications progressives et exercices corrigés ; freins : transport et coût. Ce portrait est une hypothèse à valider.
-
-## Vérification des acquis
-**Question :** Un persona doit-il être inventé sans enquête ?
-
-**Réponse attendue :** Non, il doit synthétiser des observations et hypothèses vérifiables.',5,true),
 ('entrepreneuriat','Tester une idée à petite échelle','Concevoir une expérience simple avant d’investir beaucoup.','## Objectifs
 Concevoir une expérience simple avant d’investir beaucoup.
 
@@ -723,7 +703,7 @@ Présenter une offre simple à un groupe ciblé, noter les demandes, les objecti
 ## Vérification des acquis
 **Question :** Pourquoi faut-il définir un critère de succès avant le test ?
 
-**Réponse attendue :** Pour éviter d’interpréter les résultats uniquement selon ses attentes.',6,true),
+**Réponse attendue :** Pour éviter d’interpréter les résultats uniquement selon ses attentes.',5,true),
 ('entrepreneuriat','Segmenter et choisir une cible','Regrouper les clients selon besoins et comportements.','## Objectifs
 Regrouper les clients selon besoins et comportements.
 
@@ -742,7 +722,7 @@ Segmente les clients potentiels d’un service de réparation informatique.
 ## Vérification des acquis
 **Question :** Quelle différence entre segment et cible ?
 
-**Réponse attendue :** Le segment est un groupe identifié ; la cible est le groupe que l’on décide de servir en priorité.',7,true),
+**Réponse attendue :** Le segment est un groupe identifié ; la cible est le groupe que l’on décide de servir en priorité.',6,true),
 ('entrepreneuriat','Définir un modèle économique','Expliquer comment l’activité crée, délivre et capture de la valeur.','## Objectifs
 Expliquer comment l’activité crée, délivre et capture de la valeur.
 
@@ -761,7 +741,7 @@ Revenus : retouches et créations sur commande. Coûts : tissu et fournitures, m
 ## Vérification des acquis
 **Question :** Que représente une source de revenus ?
 
-**Réponse attendue :** La manière dont l’activité reçoit de l’argent en échange de la valeur fournie.',8,true),
+**Réponse attendue :** La manière dont l’activité reçoit de l’argent en échange de la valeur fournie.',7,true),
 ('entrepreneuriat','Calculer les coûts et le prix','Distinguer coûts fixes, variables, coût unitaire et marge.','## Objectifs
 Distinguer coûts fixes, variables, coût unitaire et marge.
 
@@ -780,7 +760,7 @@ Chiffre d’affaires=40×7=280 ; coûts variables=40×3=120 ; coûts totaux=240 
 ## Vérification des acquis
 **Question :** Pourquoi ne faut-il pas confondre marge et bénéfice net ?
 
-**Réponse attendue :** Parce que le bénéfice net tient compte de l’ensemble des charges, pas seulement du coût variable.',9,true),
+**Réponse attendue :** Parce que le bénéfice net tient compte de l’ensemble des charges, pas seulement du coût variable.',8,true),
 ('entrepreneuriat','Préparer un budget et une trésorerie','Prévoir entrées, sorties et décalages de paiement.','## Objectifs
 Prévoir entrées, sorties et décalages de paiement.
 
@@ -799,7 +779,7 @@ Solde final=200+150-90-80=180. Les dates réelles des entrées et sorties doiven
 ## Vérification des acquis
 **Question :** Que mesure la trésorerie ?
 
-**Réponse attendue :** L’argent disponible et les flux de liquidités.',10,true),
+**Réponse attendue :** L’argent disponible et les flux de liquidités.',9,true),
 ('entrepreneuriat','Organiser les opérations','Décrire les étapes nécessaires pour fournir le produit ou service.','## Objectifs
 Décrire les étapes nécessaires pour fournir le produit ou service.
 
@@ -818,7 +798,7 @@ Réception, confirmation et paiement selon les règles, préparation, contrôle,
 ## Vérification des acquis
 **Question :** Pourquoi formaliser les étapes d’un processus ?
 
-**Réponse attendue :** Pour réduire les erreurs et rendre le service reproductible.',11,true),
+**Réponse attendue :** Pour réduire les erreurs et rendre le service reproductible.',10,true),
 ('entrepreneuriat','Comprendre les bases juridiques et éthiques','Identifier obligations, contrats, données et pratiques loyales.','## Objectifs
 Identifier obligations, contrats, données et pratiques loyales.
 
@@ -837,7 +817,7 @@ Vérifier autorisations et normes sanitaires applicables, étiquetage et traçab
 ## Vérification des acquis
 **Question :** Pourquoi une promesse commerciale doit-elle être vérifiable ?
 
-**Réponse attendue :** Pour ne pas tromper le client et préserver la confiance.',12,true),
+**Réponse attendue :** Pour ne pas tromper le client et préserver la confiance.',11,true),
 ('entrepreneuriat','Construire une marque et un message','Choisir une identité claire et cohérente.','## Objectifs
 Choisir une identité claire et cohérente.
 
@@ -856,7 +836,7 @@ Exemple : « Du pain préparé chaque matin avec des ingrédients clairement ind
 ## Vérification des acquis
 **Question :** Une marque peut-elle promettre une qualité qu’elle ne garantit pas ?
 
-**Réponse attendue :** Non, la promesse doit correspondre à l’expérience réellement fournie.',13,true),
+**Réponse attendue :** Non, la promesse doit correspondre à l’expérience réellement fournie.',12,true),
 ('entrepreneuriat','Communiquer et choisir ses canaux','Adapter le canal au public et mesurer les retours.','## Objectifs
 Adapter le canal au public et mesurer les retours.
 
@@ -875,7 +855,7 @@ Affiches auprès des lieux fréquentés et groupe d’information local avec aut
 ## Vérification des acquis
 **Question :** Quel indicateur permet de comparer le coût d’acquisition de deux canaux ?
 
-**Réponse attendue :** Le coût par client acquis.',14,true),
+**Réponse attendue :** Le coût par client acquis.',13,true),
 ('entrepreneuriat','Vendre et fidéliser avec respect','Écouter, présenter l’offre, répondre et assurer le suivi.','## Objectifs
 Écouter, présenter l’offre, répondre et assurer le suivi.
 
@@ -894,7 +874,7 @@ Reconnaître le retard, écouter les faits, présenter des excuses sans rejeter 
 ## Vérification des acquis
 **Question :** Quel comportement renforce durablement la confiance ?
 
-**Réponse attendue :** La transparence et le respect des engagements.',15,true),
+**Réponse attendue :** La transparence et le respect des engagements.',14,true),
 ('entrepreneuriat','Mesurer les résultats et améliorer','Choisir des indicateurs et apprendre des résultats.','## Objectifs
 Choisir des indicateurs et apprendre des résultats.
 
@@ -913,7 +893,7 @@ Livraisons à l’heure (fiabilité), coût par livraison (efficacité), satisfa
 ## Vérification des acquis
 **Question :** Pourquoi éviter de suivre trop d’indicateurs ?
 
-**Réponse attendue :** Parce qu’un tableau trop chargé masque les priorités et complique les décisions.',16,true),
+**Réponse attendue :** Parce qu’un tableau trop chargé masque les priorités et complique les décisions.',15,true),
 ('entrepreneuriat','Présenter un plan d’affaires synthétique','Assembler problème, solution, marché, opérations et finances.','## Objectifs
 Assembler problème, solution, marché, opérations et finances.
 
@@ -932,7 +912,7 @@ Résumé, problème, clientèle, proposition de valeur, étude de marché, opér
 ## Vérification des acquis
 **Question :** Quel est le rôle principal d’un plan d’affaires ?
 
-**Réponse attendue :** Organiser et tester la cohérence du projet et communiquer ses hypothèses aux partenaires.',17,true),
+**Réponse attendue :** Organiser et tester la cohérence du projet et communiquer ses hypothèses aux partenaires.',16,true),
 ('langues','Alphabet et sons essentiels en anglais','Reconnaître l’alphabet anglais et quelques différences de sons.','## Objectifs
 Reconnaître l’alphabet anglais et quelques différences de sons.
 
@@ -1847,3 +1827,48 @@ Décrire l’objectif initial, joindre une preuve observable, expliquer une diff
 **Réponse attendue :** Non, savoir identifier quand et à qui demander de l’aide fait partie de l’autonomie.',16,true)
 on conflict (domain_slug,position) do update set title=excluded.title, summary=excluded.summary, content_md=excluded.content_md, published=true;
 
+insert into public.assessments (domain_slug,month_number,kind,title,questions,published)
+values
+('informatique',1,'monthly','Évaluation du mois 1 — Informatique','[{"question":"Quel composant conserve les fichiers après l’arrêt ?","lesson_title":"Comprendre un ordinateur"},{"question":"À quoi sert principalement un dossier ?","lesson_title":"Utiliser un système d’exploitation"},{"question":"Quel format est pratique pour échanger un document dont la mise en page doit rester stable ?","lesson_title":"Gérer les fichiers et formats"}]'::jsonb,true),
+('informatique',2,'monthly','Évaluation du mois 2 — Informatique','[{"question":"Quel élément aide à savoir qui est responsable d’une information ?","lesson_title":"Naviguer sur Internet avec méthode"},{"question":"Quel appareil dirige les données entre le réseau local et d’autres réseaux ?","lesson_title":"Comprendre le réseau et Internet"},{"question":"Quel est le rôle du serveur web ?","lesson_title":"Découvrir le fonctionnement du Web"}]'::jsonb,true),
+('informatique',3,'monthly','Évaluation du mois 3 — Informatique','[{"question":"Dans un tableau, que représente généralement une ligne ?","lesson_title":"Comprendre les données et les tableaux"},{"question":"Quelle propriété signifie qu’un algorithme doit finir ?","lesson_title":"Premiers pas en algorithmique"},{"question":"Quel type convient à une valeur vrai/faux ?","lesson_title":"Variables et types de données"}]'::jsonb,true),
+('informatique',4,'monthly','Évaluation du mois 4 — Informatique','[{"question":"Quel est le résultat de 7 >= 10 ?","lesson_title":"Conditions et décisions"},{"question":"Pourquoi une boucle tant que peut-elle devenir infinie ?","lesson_title":"Boucles et répétitions"},{"question":"Quel est l’intérêt principal d’une fonction ?","lesson_title":"Fonctions et décomposition"}]'::jsonb,true),
+('informatique',5,'monthly','Évaluation du mois 5 — Informatique','[{"question":"Quel langage décrit principalement la structure du contenu web ?","lesson_title":"Découvrir HTML et la structure d’une page"},{"question":"Quel espace se trouve entre le contenu et la bordure ?","lesson_title":"Mettre en forme avec CSS"}]'::jsonb,true),
+('informatique',6,'monthly','Évaluation du mois 6 — Informatique','[{"question":"Quel mécanisme déclenche une fonction lorsqu’un utilisateur clique ?","lesson_title":"Découvrir JavaScript dans le navigateur"},{"question":"Quel est l’objectif d’un test fonctionnel ?","lesson_title":"Créer un mini-projet web et le tester"}]'::jsonb,true),
+('informatique',null,'final','Examen final — Informatique','[{"question":"Quel composant conserve les fichiers après l’arrêt ?","lesson_title":"Comprendre un ordinateur"},{"question":"Quel format est pratique pour échanger un document dont la mise en page doit rester stable ?","lesson_title":"Gérer les fichiers et formats"},{"question":"Quel appareil dirige les données entre le réseau local et d’autres réseaux ?","lesson_title":"Comprendre le réseau et Internet"},{"question":"Dans un tableau, que représente généralement une ligne ?","lesson_title":"Comprendre les données et les tableaux"},{"question":"Quel type convient à une valeur vrai/faux ?","lesson_title":"Variables et types de données"},{"question":"Quel est l’intérêt principal d’une fonction ?","lesson_title":"Fonctions et décomposition"},{"question":"Quel est l’objectif d’un test fonctionnel ?","lesson_title":"Créer un mini-projet web et le tester"}]'::jsonb,true),
+('mathematiques',1,'monthly','Évaluation du mois 1 — Mathématiques','[{"question":"Quelle opération est prioritaire entre addition et multiplication ?","lesson_title":"Nombres et opérations"},{"question":"Comment obtenir un dénominateur commun ?","lesson_title":"Fractions et nombres décimaux"},{"question":"15 % sous forme décimale vaut combien ?","lesson_title":"Pourcentages et proportionnalité"}]'::jsonb,true),
+('mathematiques',2,'monthly','Évaluation du mois 2 — Mathématiques','[{"question":"Combien vaut a^0 pour a non nul ?","lesson_title":"Puissances et racines"},{"question":"Quels termes peut-on additionner directement ?","lesson_title":"Expressions algébriques"},{"question":"Quelle opération inverse l’addition de 7 ?","lesson_title":"Équations du premier degré"}]'::jsonb,true),
+('mathematiques',3,'monthly','Évaluation du mois 3 — Mathématiques','[{"question":"Que signifie une solution d’un système ?","lesson_title":"Systèmes de deux équations"},{"question":"Comment vérifier une factorisation ?","lesson_title":"Factorisation"},{"question":"Combien d’images une fonction donne-t-elle à une valeur de son domaine ?","lesson_title":"Fonctions et images"}]'::jsonb,true),
+('mathematiques',4,'monthly','Évaluation du mois 4 — Mathématiques','[{"question":"Que représente b dans f(x)=ax+b ?","lesson_title":"Fonctions affines et droites"},{"question":"Que lit-on sur l’axe horizontal dans un graphique classique de fonction ?","lesson_title":"Lire un graphique"},{"question":"Quel côté est l’hypoténuse ?","lesson_title":"Géométrie plane et théorème de Pythagore"}]'::jsonb,true),
+('mathematiques',5,'monthly','Évaluation du mois 5 — Mathématiques','[{"question":"Combien de cm³ contient un litre ?","lesson_title":"Volumes et unités"},{"question":"Quelle mesure est peu sensible aux valeurs extrêmes : moyenne ou médiane ?","lesson_title":"Statistiques descriptives"}]'::jsonb,true),
+('mathematiques',6,'monthly','Évaluation du mois 6 — Mathématiques','[{"question":"Quelle est la probabilité d’un événement impossible ?","lesson_title":"Probabilités simples"},{"question":"Quelle étape permet de détecter une erreur de calcul ?","lesson_title":"Méthode de résolution et démonstration"}]'::jsonb,true),
+('mathematiques',null,'final','Examen final — Mathématiques','[{"question":"Quelle opération est prioritaire entre addition et multiplication ?","lesson_title":"Nombres et opérations"},{"question":"15 % sous forme décimale vaut combien ?","lesson_title":"Pourcentages et proportionnalité"},{"question":"Quels termes peut-on additionner directement ?","lesson_title":"Expressions algébriques"},{"question":"Que signifie une solution d’un système ?","lesson_title":"Systèmes de deux équations"},{"question":"Combien d’images une fonction donne-t-elle à une valeur de son domaine ?","lesson_title":"Fonctions et images"},{"question":"Quel côté est l’hypoténuse ?","lesson_title":"Géométrie plane et théorème de Pythagore"},{"question":"Quelle étape permet de détecter une erreur de calcul ?","lesson_title":"Méthode de résolution et démonstration"}]'::jsonb,true),
+('entrepreneuriat',1,'monthly','Évaluation du mois 1 — Entrepreneuriat','[{"question":"Une idée seule prouve-t-elle qu’un marché existe ?","lesson_title":"Comprendre l’entrepreneuriat"},{"question":"Pourquoi poser des questions ouvertes pendant un entretien ?","lesson_title":"Observer les besoins des clients"},{"question":"Quels trois éléments doit-on retrouver dans une proposition de valeur ?","lesson_title":"Formuler une proposition de valeur"}]'::jsonb,true),
+('entrepreneuriat',2,'monthly','Évaluation du mois 2 — Entrepreneuriat','[{"question":"Pourquoi observer les concurrents ?","lesson_title":"Étudier un marché"},{"question":"Pourquoi faut-il définir un critère de succès avant le test ?","lesson_title":"Tester une idée à petite échelle"}]'::jsonb,true),
+('entrepreneuriat',3,'monthly','Évaluation du mois 3 — Entrepreneuriat','[{"question":"Quelle différence entre segment et cible ?","lesson_title":"Segmenter et choisir une cible"},{"question":"Que représente une source de revenus ?","lesson_title":"Définir un modèle économique"},{"question":"Pourquoi ne faut-il pas confondre marge et bénéfice net ?","lesson_title":"Calculer les coûts et le prix"}]'::jsonb,true),
+('entrepreneuriat',4,'monthly','Évaluation du mois 4 — Entrepreneuriat','[{"question":"Que mesure la trésorerie ?","lesson_title":"Préparer un budget et une trésorerie"},{"question":"Pourquoi formaliser les étapes d’un processus ?","lesson_title":"Organiser les opérations"},{"question":"Pourquoi une promesse commerciale doit-elle être vérifiable ?","lesson_title":"Comprendre les bases juridiques et éthiques"}]'::jsonb,true),
+('entrepreneuriat',5,'monthly','Évaluation du mois 5 — Entrepreneuriat','[{"question":"Une marque peut-elle promettre une qualité qu’elle ne garantit pas ?","lesson_title":"Construire une marque et un message"},{"question":"Quel indicateur permet de comparer le coût d’acquisition de deux canaux ?","lesson_title":"Communiquer et choisir ses canaux"}]'::jsonb,true),
+('entrepreneuriat',6,'monthly','Évaluation du mois 6 — Entrepreneuriat','[{"question":"Quel comportement renforce durablement la confiance ?","lesson_title":"Vendre et fidéliser avec respect"},{"question":"Pourquoi éviter de suivre trop d’indicateurs ?","lesson_title":"Mesurer les résultats et améliorer"},{"question":"Quel est le rôle principal d’un plan d’affaires ?","lesson_title":"Présenter un plan d’affaires synthétique"}]'::jsonb,true),
+('entrepreneuriat',null,'final','Examen final — Entrepreneuriat','[{"question":"Une idée seule prouve-t-elle qu’un marché existe ?","lesson_title":"Comprendre l’entrepreneuriat"},{"question":"Quels trois éléments doit-on retrouver dans une proposition de valeur ?","lesson_title":"Formuler une proposition de valeur"},{"question":"Pourquoi faut-il définir un critère de succès avant le test ?","lesson_title":"Tester une idée à petite échelle"},{"question":"Que représente une source de revenus ?","lesson_title":"Définir un modèle économique"},{"question":"Que mesure la trésorerie ?","lesson_title":"Préparer un budget et une trésorerie"},{"question":"Une marque peut-elle promettre une qualité qu’elle ne garantit pas ?","lesson_title":"Construire une marque et un message"},{"question":"Quel est le rôle principal d’un plan d’affaires ?","lesson_title":"Présenter un plan d’affaires synthétique"}]'::jsonb,true),
+('langues',1,'monthly','Évaluation du mois 1 — Langues','[{"question":"Combien de lettres compte l’alphabet anglais ?","lesson_title":"Alphabet et sons essentiels en anglais"},{"question":"Quelle question demande le nom d’une personne ?","lesson_title":"Salutations et présentation"},{"question":"Quelle forme de be accompagne « they » ?","lesson_title":"Pronoms personnels et verbe be"}]'::jsonb,true),
+('langues',2,'monthly','Évaluation du mois 2 — Langues','[{"question":"Quel article indéfini précède généralement un son voyelle ?","lesson_title":"Articles, noms et pluriels"},{"question":"Quel auxiliaire utilise-t-on avec he/she/it dans une question au présent simple ?","lesson_title":"Présent simple et habitudes"},{"question":"Quel mot interrogatif demande une raison ?","lesson_title":"Questions et mots interrogatifs"}]'::jsonb,true),
+('langues',3,'monthly','Évaluation du mois 3 — Langues','[{"question":"Quel auxiliaire précède le verbe en -ing ?","lesson_title":"Présent continu"},{"question":"Quelle préposition accompagne souvent une heure précise ?","lesson_title":"Prépositions de lieu et de temps"},{"question":"Quel auxiliaire sert à former une question au prétérit ?","lesson_title":"Passé simple des verbes réguliers"}]'::jsonb,true),
+('langues',4,'monthly','Évaluation du mois 4 — Langues','[{"question":"Quel est le prétérit de « go » ?","lesson_title":"Verbes irréguliers fréquents"},{"question":"Quelle forme exprime souvent une intention déjà prévue ?","lesson_title":"Futur avec going to et will"},{"question":"Quel modal sert à donner un conseil ?","lesson_title":"Exprimer capacité, obligation et conseil"}]'::jsonb,true),
+('langues',5,'monthly','Évaluation du mois 5 — Langues','[{"question":"Quel est le comparatif de « good » ?","lesson_title":"Comparer et décrire"},{"question":"Quel est l’objectif d’un résumé ?","lesson_title":"Lire un texte court avec stratégie"}]'::jsonb,true),
+('langues',6,'monthly','Évaluation du mois 6 — Langues','[{"question":"Quel élément aide le destinataire à comprendre immédiatement le sujet ?","lesson_title":"Écrire un e-mail simple et poli"},{"question":"Quel connecteur introduit souvent une opposition ?","lesson_title":"Conversation, opinion et bilan"}]'::jsonb,true),
+('langues',null,'final','Examen final — Langues','[{"question":"Combien de lettres compte l’alphabet anglais ?","lesson_title":"Alphabet et sons essentiels en anglais"},{"question":"Quelle forme de be accompagne « they » ?","lesson_title":"Pronoms personnels et verbe be"},{"question":"Quel auxiliaire utilise-t-on avec he/she/it dans une question au présent simple ?","lesson_title":"Présent simple et habitudes"},{"question":"Quel auxiliaire précède le verbe en -ing ?","lesson_title":"Présent continu"},{"question":"Quel auxiliaire sert à former une question au prétérit ?","lesson_title":"Passé simple des verbes réguliers"},{"question":"Quel modal sert à donner un conseil ?","lesson_title":"Exprimer capacité, obligation et conseil"},{"question":"Quel connecteur introduit souvent une opposition ?","lesson_title":"Conversation, opinion et bilan"}]'::jsonb,true),
+('sciences',1,'monthly','Évaluation du mois 1 — Sciences','[{"question":"Pourquoi ne faire varier qu’une variable principale à la fois ?","lesson_title":"La démarche scientifique"},{"question":"Pourquoi écrire l’unité après une valeur ?","lesson_title":"Mesures, unités et incertitudes"},{"question":"Comment appelle-t-on le passage du liquide au gaz ?","lesson_title":"Matière et états physiques"}]'::jsonb,true),
+('sciences',2,'monthly','Évaluation du mois 2 — Sciences','[{"question":"Qu’est-ce qui définit un élément chimique ?","lesson_title":"Atomes, molécules et éléments"},{"question":"La filtration sépare-t-elle le sel déjà dissous dans l’eau ?","lesson_title":"Mélanges et séparation"},{"question":"Que conserve une équation chimique équilibrée ?","lesson_title":"Réactions chimiques et conservation"}]'::jsonb,true),
+('sciences',3,'monthly','Évaluation du mois 3 — Sciences','[{"question":"Quelle formule relie vitesse moyenne, distance et durée ?","lesson_title":"Mouvement et vitesse"},{"question":"Que signifie une résultante des forces nulle ?","lesson_title":"Forces et équilibre"},{"question":"L’énergie disparaît-elle lors d’une conversion ?","lesson_title":"Énergie et transformations"}]'::jsonb,true),
+('sciences',4,'monthly','Évaluation du mois 4 — Sciences','[{"question":"Quelle unité mesure l’intensité du courant ?","lesson_title":"Électricité et circuits simples"},{"question":"Quelle est l’unité de base du vivant ?","lesson_title":"Cellules et organisation du vivant"},{"question":"Quel système transporte les nutriments dans l’organisme ?","lesson_title":"Nutrition et fonctionnement du corps"}]'::jsonb,true),
+('sciences',5,'monthly','Évaluation du mois 5 — Sciences','[{"question":"Quel rôle jouent les décomposeurs ?","lesson_title":"Écosystèmes et biodiversité"},{"question":"Le climat se décrit-il à partir d’une seule journée ?","lesson_title":"Terre, atmosphère et climat"}]'::jsonb,true),
+('sciences',6,'monthly','Évaluation du mois 6 — Sciences','[{"question":"Quelle action intervient avant le recyclage dans la hiérarchie des déchets ?","lesson_title":"Ressources, pollution et durabilité"},{"question":"Pourquoi faut-il mentionner les limites d’une expérience ?","lesson_title":"Lire des données et communiquer un résultat scientifique"}]'::jsonb,true),
+('sciences',null,'final','Examen final — Sciences','[{"question":"Pourquoi ne faire varier qu’une variable principale à la fois ?","lesson_title":"La démarche scientifique"},{"question":"Comment appelle-t-on le passage du liquide au gaz ?","lesson_title":"Matière et états physiques"},{"question":"La filtration sépare-t-elle le sel déjà dissous dans l’eau ?","lesson_title":"Mélanges et séparation"},{"question":"Quelle formule relie vitesse moyenne, distance et durée ?","lesson_title":"Mouvement et vitesse"},{"question":"L’énergie disparaît-elle lors d’une conversion ?","lesson_title":"Énergie et transformations"},{"question":"Quel système transporte les nutriments dans l’organisme ?","lesson_title":"Nutrition et fonctionnement du corps"},{"question":"Pourquoi faut-il mentionner les limites d’une expérience ?","lesson_title":"Lire des données et communiquer un résultat scientifique"}]'::jsonb,true),
+('developpement-personnel',1,'monthly','Évaluation du mois 1 — Développement personnel','[{"question":"Pourquoi décrire un comportement plutôt que se définir par une étiquette ?","lesson_title":"Identifier ses forces et ses besoins"},{"question":"Quel élément rend un objectif mesurable ?","lesson_title":"Définir un objectif utile"},{"question":"Une valeur se manifeste surtout par quoi ?","lesson_title":"Valeurs et responsabilité"}]'::jsonb,true),
+('developpement-personnel',2,'monthly','Évaluation du mois 2 — Développement personnel','[{"question":"Pourquoi garder une marge dans un planning ?","lesson_title":"Planifier son temps"},{"question":"Pourquoi reformuler avec ses propres mots ?","lesson_title":"Prendre des notes efficacement"},{"question":"Quelle méthode consiste à essayer de retrouver une réponse sans consulter le cours ?","lesson_title":"Apprendre et mémoriser durablement"}]'::jsonb,true),
+('developpement-personnel',3,'monthly','Évaluation du mois 3 — Développement personnel','[{"question":"Pourquoi découper une tâche complexe ?","lesson_title":"Concentration et environnement de travail"},{"question":"Quelle technique vérifie qu’on a bien compris l’autre ?","lesson_title":"Écoute active et empathie"},{"question":"Quel type de phrase favorise un échange moins accusateur ?","lesson_title":"S’exprimer clairement et avec respect"}]'::jsonb,true),
+('developpement-personnel',4,'monthly','Évaluation du mois 4 — Développement personnel','[{"question":"Pourquoi les responsabilités doivent-elles être explicites ?","lesson_title":"Coopérer et partager les responsabilités"},{"question":"Une stratégie saine doit-elle augmenter la pression ou aider à retrouver des repères ?","lesson_title":"Comprendre et réguler le stress"},{"question":"Quel est le premier objectif d’une médiation ?","lesson_title":"Résoudre un conflit"}]'::jsonb,true),
+('developpement-personnel',5,'monthly','Évaluation du mois 5 — Développement personnel','[{"question":"Pourquoi définir les critères avant de comparer ?","lesson_title":"Prendre une décision raisonnée"},{"question":"Une opinion devient-elle automatiquement un fait parce qu’elle est populaire ?","lesson_title":"Esprit critique et information"}]'::jsonb,true),
+('developpement-personnel',6,'monthly','Évaluation du mois 6 — Développement personnel','[{"question":"Pourquoi un projet doit-il pouvoir évoluer ?","lesson_title":"Construire un projet personnel"},{"question":"Demander de l’aide est-il contraire à l’autonomie ?","lesson_title":"Autonomie, intégrité et bilan final"}]'::jsonb,true),
+('developpement-personnel',null,'final','Examen final — Développement personnel','[{"question":"Pourquoi décrire un comportement plutôt que se définir par une étiquette ?","lesson_title":"Identifier ses forces et ses besoins"},{"question":"Une valeur se manifeste surtout par quoi ?","lesson_title":"Valeurs et responsabilité"},{"question":"Pourquoi reformuler avec ses propres mots ?","lesson_title":"Prendre des notes efficacement"},{"question":"Pourquoi découper une tâche complexe ?","lesson_title":"Concentration et environnement de travail"},{"question":"Quel type de phrase favorise un échange moins accusateur ?","lesson_title":"S’exprimer clairement et avec respect"},{"question":"Quel est le premier objectif d’une médiation ?","lesson_title":"Résoudre un conflit"},{"question":"Demander de l’aide est-il contraire à l’autonomie ?","lesson_title":"Autonomie, intégrité et bilan final"}]'::jsonb,true)
+on conflict do nothing;
