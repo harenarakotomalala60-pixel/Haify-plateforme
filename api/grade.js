@@ -8,8 +8,8 @@ export default async function handler(req, res) {
   const token = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
   if (!token) return res.status(401).json({ error: 'Connexion requise.' });
 
-  const { OPENAI_API_KEY, SUPABASE_URL, SUPABASE_ANON_KEY } = process.env;
-  if (!OPENAI_API_KEY || !SUPABASE_URL || !SUPABASE_ANON_KEY) {
+  const { OPENAI_API_KEY, SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY } = process.env;
+  if (!OPENAI_API_KEY || !SUPABASE_URL || !SUPABASE_ANON_KEY || !SUPABASE_SERVICE_ROLE_KEY) {
     return res.status(503).json({ error: 'La correction IA n’est pas encore configurée.' });
   }
 
@@ -19,6 +19,9 @@ export default async function handler(req, res) {
   });
   const { data: { user }, error: authError } = await supabase.auth.getUser(token);
   if (authError || !user) return res.status(401).json({ error: 'Session invalide.' });
+  const adminDb = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
+    auth: { persistSession: false, autoRefreshToken: false }
+  });
 
   const { data: quotaAllowed, error: quotaError } = await supabase.rpc('consume_haify_ai_quota', { max_requests: 30 });
   if (quotaError) return res.status(503).json({ error: 'Le quota IA doit être configuré dans Supabase.' });
@@ -123,18 +126,18 @@ export default async function handler(req, res) {
     if (kind === 'exam') {
       const passed = score >= 70;
       const answers = Object.fromEntries(items.map((item, index) => [String(index), item.answer]));
-      const { data, error: saveError } = await supabase.from('exam_submissions')
+      const { data, error: saveError } = await adminDb.from('exam_submissions')
         .insert({ user_id: user.id, domain_id: domainId, answers, feedback, score, passed })
         .select('id,score,passed,created_at').single();
       if (saveError) return res.status(503).json({ error: 'La correction est prête, mais son enregistrement a échoué.' });
       saved = data;
     } else {
       const itemAnswer = items[0].answer;
-      const { data, error: saveError } = await supabase.from('lesson_submissions')
+      const { data, error: saveError } = await adminDb.from('lesson_submissions')
         .insert({ user_id: user.id, domain_id: domainId, lesson_number: lessonNumber, answer: itemAnswer, feedback, score })
         .select('id,score,created_at').single();
       if (saveError) return res.status(503).json({ error: 'La correction est prête, mais son enregistrement a échoué.' });
-      const { error: progressError } = await supabase.from('lesson_progress').upsert({
+      const { error: progressError } = await adminDb.from('lesson_progress').upsert({
         user_id: user.id, domain_id: domainId, lesson_number: lessonNumber,
         completed: true, updated_at: new Date().toISOString()
       }, { onConflict: 'user_id,domain_id,lesson_number' });
