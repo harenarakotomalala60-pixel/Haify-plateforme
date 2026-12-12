@@ -27,7 +27,7 @@ function App() {
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [currentDomain, setCurrentDomain] = useState(null);
-  const [isAdmin, setIsAdmin] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);\n  const [paymentMethod, setPaymentMethod] = useState('MVOLA');\n  const [paymentPhone, setPaymentPhone] = useState('');\n  const [paymentBusy, setPaymentBusy] = useState(false);
 
   useEffect(() => {
     if (!supabase) return;
@@ -100,20 +100,38 @@ function App() {
   };
 
   const enroll = async (domain) => {
-    if (!user) { openAuth('signup'); setNotice('Créez un compte ou connectez-vous pour demander une inscription.'); return; }
+    if (!user) { openAuth('signup'); setNotice('Créez un compte ou connectez-vous pour payer votre abonnement.'); return; }
     const existing = enrollments.find(e => e.domain_slug === domain.slug);
-    if (existing) {
-      setNotice(existing.status === 'active' ? 'Vous êtes déjà inscrit à ce domaine.' : 'Votre demande existe déjà. Le paiement de 3 $/mois n’est pas encore activé.');
+    if (existing?.status === 'active') {
+      setNotice('Votre abonnement à ce domaine est déjà actif.');
       setSelected(null);
       return;
     }
-    const { error } = await supabase.from('enrollments').insert({ user_id: user.id, domain_slug: domain.slug, status: 'pending_payment' });
-    if (error) setNotice('Inscription non enregistrée : ' + error.message);
-    else {
-      setEnrollments(prev => [{ domain_slug: domain.slug, status: 'pending_payment' }, ...prev]);
-      setNotice('Demande enregistrée. Votre place sera activée après la mise en place du paiement.');
+    setPaymentPhone('');
+    setPaymentMethod('MVOLA');
+  };
+
+  const startPayment = async (event) => {
+    event.preventDefault();
+    if (!user || !selected || paymentBusy) return;
+    setPaymentBusy(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('haify-payment', {
+        body: { domain_slug: selected.slug, payment_method: paymentMethod, phone_number: paymentPhone.trim() }
+      });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      setEnrollments(prev => {
+        const without = prev.filter(e => e.domain_slug !== selected.slug);
+        return [{ domain_slug: selected.slug, status: 'pending_payment' }, ...without];
+      });
+      setNotice(data.message + ' Montant : ' + Number(data.amountMGA).toLocaleString('fr-FR') + ' Ar. Frais éventuels : ' + Number(data.payerFeeMGA || 0).toLocaleString('fr-FR') + ' Ar.');
+      setSelected(null);
+    } catch (error) {
+      setNotice(error.message || 'Impossible de lancer le paiement. Réessayez.');
+    } finally {
+      setPaymentBusy(false);
     }
-    setSelected(null);
   };
 
   const statusLabel = (status) => status === 'active' ? 'Actif' : status === 'pending_payment' ? 'En attente de paiement' : status === 'cancelled' ? 'Annulé' : 'Expiré';
@@ -168,7 +186,7 @@ function App() {
 
     <footer className="footer"><div className="footer-brand"><span className="brand-mark">H</span><span>HAIFY<span className="brand-dot">.</span></span></div><p>Apprendre autrement. Construire demain.</p><div className="footer-meta"><span>© 2026 HAIFY</span><span><Globe2 size={14}/> Français</span><span><Clock3 size={14}/> Parcours de 6 mois</span></div></footer>
 
-    {selected && <div className="modal-backdrop" onClick={() => setSelected(null)}><div className="domain-modal" onClick={e => e.stopPropagation()}><button className="modal-close" onClick={() => setSelected(null)}><X/></button><div className={'domain-icon '+selected.color}>{selected.icon}</div><div className="eyebrow">{selected.category}</div><h2>{selected.name}</h2><p>{selected.description}</p><ul><li><CheckCircle2/> Parcours de 6 mois</li><li><CheckCircle2/> 16 leçons, supports et exercices corrigés</li><li><CheckCircle2/> Suivi personnel des inscriptions</li></ul><div className="modal-price"><strong>3 $ <small>/ mois</small></strong><span>par domaine</span></div><button className="primary-btn full-btn" onClick={() => enroll(selected)}>Demander l’inscription <ArrowRight size={17}/></button><button className="text-btn auth-switch" onClick={() => openCourse(selected)}>Ouvrir le programme pédagogique</button><small className="demo-disclaimer">L’inscription reste en attente tant que le paiement n’est pas activé.</small></div></div>}
+    {selected && <div className="modal-backdrop" onClick={() => setSelected(null)}><div className="domain-modal" onClick={e => e.stopPropagation()}><button className="modal-close" onClick={() => setSelected(null)}><X/></button><div className={'domain-icon '+selected.color}>{selected.icon}</div><div className="eyebrow">{selected.category}</div><h2>{selected.name}</h2><p>{selected.description}</p><ul><li><CheckCircle2/> Parcours de 6 mois</li><li><CheckCircle2/> 16 leçons, supports et exercices corrigés</li><li><CheckCircle2/> Suivi personnel des inscriptions</li></ul><div className="modal-price"><strong>3 $ <small>/ mois</small></strong><span>par domaine</span></div><form className="auth-form payment-form" onSubmit={startPayment}><label>Moyen de paiement<select value={paymentMethod} onChange={e => setPaymentMethod(e.target.value)}><option value="MVOLA">MVola</option><option value="AIRTEL_MONEY">Airtel Money</option></select></label><label>Numéro de téléphone mobile money<input type="tel" required value={paymentPhone} onChange={e => setPaymentPhone(e.target.value)} placeholder="034 12 345 67" autoComplete="tel"/></label><div className="payment-total"><span>Abonnement mensuel</span><strong>3 $ · convertis en Ariary au taux du jour</strong></div><button className="primary-btn full-btn" disabled={paymentBusy}>{paymentBusy ? 'Préparation du paiement…' : 'Payer avec ' + (paymentMethod === 'MVOLA' ? 'MVola' : 'Airtel Money')} <ArrowRight size={17}/></button></form><button className="text-btn auth-switch" onClick={() => openCourse(selected)}>Voir le programme pédagogique</button><small className="demo-disclaimer">Une demande de confirmation sera envoyée sur le téléphone indiqué. L’accès sera activé uniquement après confirmation effective du paiement.</small></div></div>}
 
     {authOpen && <div className="modal-backdrop" onClick={() => !busy && setAuthOpen(false)}><div className="domain-modal auth-modal" onClick={e => e.stopPropagation()}><button className="modal-close" onClick={() => setAuthOpen(false)} disabled={busy}><X/></button><div className="eyebrow">ESPACE MEMBRE HAIFY</div><h2>{authMode === 'signup' ? 'Créer un compte' : 'Se connecter'}</h2><p>{authMode === 'signup' ? 'Créez votre compte pour enregistrer vos inscriptions.' : 'Retrouvez vos inscriptions et votre parcours.'}</p><form onSubmit={submitAuth} className="auth-form">{authMode === 'signup' && <label>Nom complet<input required value={fullName} onChange={e => setFullName(e.target.value)} autoComplete="name" /></label>}<label>Adresse e-mail<input type="email" required value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" /></label><label>Mot de passe<input type="password" required minLength={8} value={password} onChange={e => setPassword(e.target.value)} autoComplete={authMode === 'signup' ? 'new-password' : 'current-password'} /></label><button className="primary-btn full-btn" disabled={busy}>{busy ? 'Veuillez patienter…' : authMode === 'signup' ? 'Créer mon compte' : 'Connexion'}</button></form><button className="text-btn auth-switch" onClick={() => setAuthMode(authMode === 'signup' ? 'login' : 'signup')}>{authMode === 'signup' ? 'J’ai déjà un compte' : 'Créer un compte'}</button></div></div>}
   </div>;
