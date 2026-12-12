@@ -103,13 +103,10 @@ function App(){
   setBusy(true);
   try{
    const {data:{session}}=await supabase.auth.getSession();
-   const response=await fetch('/api/grade',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},body:JSON.stringify({kind:'lesson',domain:course.name,title:course.topics[lesson],items:[{question:current.exercise,points:100,expected:current.correction,answer}]})});
+   const response=await fetch('/api/grade',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},body:JSON.stringify({kind:'lesson',domain:course.name,domainId:course.id,lessonNumber:lesson+1,title:course.topics[lesson],items:[{question:current.exercise,points:100,expected:current.correction,answer}]})});
    const result=await response.json();
    if(!response.ok)throw new Error(result.error||'Correction indisponible.');
-   const {error}=await supabase.from('lesson_submissions').insert({user_id:user.id,domain_id:course.id,lesson_number:lesson+1,answer,feedback:result.feedback,score:result.score});
-   if(error)throw error;
-   await supabase.from('lesson_progress').upsert({user_id:user.id,domain_id:course.id,lesson_number:lesson+1,completed:true,updated_at:new Date().toISOString()},{onConflict:'user_id,domain_id,lesson_number'});
-   setStats(s=>({...s,progress:[...s.progress.filter(p=>!(p.domain_id===course.id&&p.lesson_number===lesson+1)),{domain_id:course.id,lesson_number:lesson+1,completed:true}],lessonResults:[{domain_id:course.id,lesson_number:lesson+1,score:result.score,feedback:result.feedback,created_at:new Date().toISOString()},...s.lessonResults]}));
+   setStats(s=>({...s,progress:[...s.progress.filter(p=>!(p.domain_id===course.id&&p.lesson_number===lesson+1)),{domain_id:course.id,lesson_number:lesson+1,completed:true}],lessonResults:[{id:result.saved?.id,domain_id:course.id,lesson_number:lesson+1,score:result.score,feedback:result.feedback,created_at:result.saved?.created_at||new Date().toISOString()},...s.lessonResults]}));
    setTutorAnswer('Correction IA · '+result.score+'/100\n'+result.feedback);
    notify('Exercice corrigé et progression enregistrée.');
   }catch(err){notify(err.message||'La correction a échoué.');}
@@ -136,13 +133,11 @@ function App(){
   try{
    const items=finalExam.questions.map((q,i)=>({question:q[0],points:q[1],expected:q[2],answer:examAnswers[i]||''}));
    const {data:{session}}=await supabase.auth.getSession();
-   const response=await fetch('/api/grade',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},body:JSON.stringify({kind:'exam',domain:course.name,title:finalExam.title,items})});
+   const response=await fetch('/api/grade',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},body:JSON.stringify({kind:'exam',domain:course.name,domainId:course.id,title:finalExam.title,items})});
    const result=await response.json();if(!response.ok)throw new Error(result.error||'Correction indisponible.');
-   const passed=Number(result.score)>=70;
-   const {data,error}=await supabase.from('exam_submissions').insert({user_id:user.id,domain_id:course.id,answers:examAnswers,feedback:result.feedback,score:result.score,passed}).select().single();
-   if(error)throw error;
-   setExamResult({...result,passed,id:data.id});
-   setStats(s=>({...s,examResults:[data,...s.examResults]}));
+   const passed=Boolean(result.passed);
+   setExamResult({...result,passed,id:result.saved?.id});
+   setStats(s=>({...s,examResults:[{id:result.saved?.id,domain_id:course.id,score:result.score,passed,created_at:result.saved?.created_at||new Date().toISOString()},...s.examResults]}));
    notify(passed?'Examen réussi ! Résultat enregistré.':'Examen terminé. Consulte les conseils pour progresser.');
   }catch(err){notify(err.message||'La soumission a échoué.');}
   finally{setBusy(false);}
