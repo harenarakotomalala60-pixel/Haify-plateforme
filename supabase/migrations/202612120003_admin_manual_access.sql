@@ -67,7 +67,7 @@ begin
   if not public.is_haify_admin() then
     raise exception 'Accès administrateur requis' using errcode = '42501';
   end if;
-  if p_status not in ('pending_payment','active','cancelled','expired') then
+  if p_status is null or p_status not in ('pending_payment','active','cancelled','expired') then
     raise exception 'Statut invalide';
   end if;
 
