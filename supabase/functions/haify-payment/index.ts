@@ -112,6 +112,13 @@ Deno.serve(async (req) => {
     usd_mga_rate: rate, amount_usd: 3, payment_method: method, payer_phone: phone,
   });
   if (insertError) return json({ error: "Impossible de créer la commande." }, 500);
+  const { error: pendingError } = await admin.from("enrollments").upsert({
+    user_id: authData.user.id, domain_slug: slug, status: "pending_payment", updated_at: new Date().toISOString(),
+  }, { onConflict: "user_id,domain_slug" });
+  if (pendingError) {
+    await admin.from("payment_orders").update({ status: "failed" }).eq("reference", reference);
+    return json({ error: "Impossible de préparer l'inscription." }, 500);
+  }
 
   const papiResponse = await fetch("https://app.papi.mg/engine/api/v1/payments", {
     method: "POST",
