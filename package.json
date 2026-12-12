@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "check:curriculum": "node scripts/validate-curriculum.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",
