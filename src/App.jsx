@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { BookOpen, GraduationCap, Menu, X, ArrowRight, CheckCircle2, Globe2, BrainCircuit, Clock3, Sparkles, LogOut, UserCircle2, Bot, Send, ChevronLeft, LockKeyhole } from 'lucide-react';
+import { BookOpen, GraduationCap, Menu, X, ArrowRight, CheckCircle2, Globe2, BrainCircuit, Clock3, Sparkles, LogOut, UserCircle2, Bot, Send, ChevronLeft, LockKeyhole, ShieldCheck } from 'lucide-react';
 import { supabase, isSupabaseConfigured } from './lib/supabase';
+import AdminWorkspace from './components/AdminWorkspace.jsx';
 
 const initialDomains = [
   { slug: 'informatique', name: 'Informatique', category: 'TECHNOLOGIE', description: 'Maîtrisez les bases du numérique, de la programmation et des outils informatiques.', icon: '⌘', color: 'mint' },
@@ -26,6 +27,7 @@ function App() {
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [currentDomain, setCurrentDomain] = useState(null);
+  const [isAdmin, setIsAdmin] = useState(false);
 
   useEffect(() => {
     if (!supabase) return;
@@ -43,6 +45,14 @@ function App() {
       });
     return () => listener.subscription.unsubscribe();
   }, []);
+
+  useEffect(() => {
+    let active = true;
+    if (!supabase || !user) { setIsAdmin(false); return; }
+    supabase.from('admin_users').select('user_id').eq('user_id', user.id).maybeSingle()
+      .then(({ data }) => { if (active) setIsAdmin(Boolean(data)); });
+    return () => { active = false; };
+  }, [user]);
 
   useEffect(() => {
     if (!supabase || !user) { setEnrollments([]); return; }
@@ -114,7 +124,7 @@ function App() {
       <button className="mobile-toggle" onClick={() => setMobileOpen(!mobileOpen)} aria-label="Ouvrir le menu">{mobileOpen ? <X/> : <Menu/>}</button>
       <nav className={mobileOpen ? 'nav open' : 'nav'}>
         {['Accueil','Formations','À propos'].map(item => <button key={item} className={active === item ? 'nav-link active' : 'nav-link'} onClick={() => go(item)}>{item}</button>)}
-        {user ? <><button className="nav-login" onClick={() => go('Mon espace')}><UserCircle2 size={15}/> Mon espace</button><button className="nav-login" onClick={signOut}><LogOut size={15}/> Déconnexion</button></> : <button className="nav-login" onClick={() => openAuth('login')}>Se connecter</button>}
+        {user ? <><button className="nav-login" onClick={() => go('Mon espace')}><UserCircle2 size={15}/> Mon espace</button>{isAdmin && <button className="nav-login" onClick={() => go('Administration')}><ShieldCheck size={15}/> Administration</button>}<button className="nav-login" onClick={signOut}><LogOut size={15}/> Déconnexion</button></> : <button className="nav-login" onClick={() => openAuth('login')}>Se connecter</button>}
         <button className="nav-cta" onClick={() => go('Formations')}>Découvrir les cours <ArrowRight size={16}/></button>
       </nav>
     </header>
@@ -151,6 +161,7 @@ function App() {
     {active === 'Formations' && <main className="page-main"><div className="page-intro"><div className="eyebrow">LES PARCOURS HAIFY</div><h1>Choisissez votre <em>domaine.</em></h1><p>Chaque parcours est conçu sur six mois. Les cours seront accessibles après publication et activation de l’inscription.</p></div><div className="domain-grid all-domains">{domains.map(d => <DomainCard key={d.slug} domain={d} onClick={() => setSelected(d)}/>)}</div><div className="pricing-note"><strong>3 $ / mois / domaine</strong><span>Le paiement en ligne n’est pas encore activé. Aucune somme ne sera prélevée sur ce site actuellement.</span></div></main>}
 
     {active === 'Cours' && <main className="page-main course-page"><button className="text-btn" onClick={() => go('Formations')}><ChevronLeft size={16}/> Tous les domaines</button><div className="page-intro"><div className="eyebrow">PARCOURS HAIFY · 6 MOIS</div><h1>{currentDomain?.name}</h1><p>16 leçons, exercices corrigés, évaluations mensuelles et examen final.</p></div><CourseWorkspace domain={currentDomain} user={user} onNotice={setNotice} onLogin={() => openAuth('login')}/></main>}
+    {active === 'Administration' && isAdmin && <AdminWorkspace onNotice={setNotice}/>}
     {active === 'À propos' && <main className="page-main about-page"><div className="eyebrow">NOTRE VISION</div><h1>Devenir <em>autonome</em> par le savoir.</h1><p className="about-lead">HAIFY est un projet éducatif qui veut rendre l’apprentissage plus accessible, plus clair et plus utile au quotidien.</p><div className="about-values"><div><BrainCircuit/><h3>Comprendre</h3><p>Construire des connaissances solides plutôt que mémoriser sans comprendre.</p></div><div><BookOpen/><h3>Pratiquer</h3><p>Apprendre en faisant, grâce aux exercices et aux mises en situation.</p></div><div><GraduationCap/><h3>Progresser</h3><p>Avancer étape par étape et mesurer les acquis à la fin du parcours.</p></div></div></main>}
 
     {active === 'Mon espace' && <main className="page-main account-page"><div className="page-intro"><div className="eyebrow">ESPACE PERSONNEL</div><h1>Bienvenue <em>{user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'sur HAIFY'}.</em></h1><p>{user?.email}</p></div><h2>Mes inscriptions</h2>{enrollments.length ? <div className="enrollment-list">{enrollments.map(item => { const domain = domains.find(d => d.slug === item.domain_slug); return <div className="enrollment-item" key={item.id || item.domain_slug}><strong>{domain?.name || item.domain_slug}</strong><span>{statusLabel(item.status)}</span></div>; })}</div> : <p className="empty-state">Vous n’avez pas encore demandé d’inscription. Explorez les domaines pour commencer.</p>}<button className="primary-btn" onClick={() => go('Formations')}>Explorer les domaines <ArrowRight size={17}/></button></main>}
