@@ -129,3 +129,34 @@ create index if not exists exam_submissions_user_created_idx
   on public.exam_submissions(user_id, created_at desc);
 create index if not exists domain_access_user_status_idx
   on public.domain_access(user_id, status);
+
+
+-- Quota IA : limite quotidienne commune au tuteur et aux corrections.
+create table if not exists public.ai_usage (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  usage_date date not null default current_date,
+  request_count integer not null default 0 check (request_count >= 0),
+  primary key (user_id, usage_date)
+);
+alter table public.ai_usage enable row level security;
+
+create or replace function public.consume_haify_ai_quota(max_requests integer default 30)
+returns boolean
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if auth.uid() is null then
+    return false;
+  end if;
+  insert into public.ai_usage(user_id, usage_date, request_count)
+  values (auth.uid(), current_date, 1)
+  on conflict (user_id, usage_date)
+  do update set request_count = public.ai_usage.request_count + 1
+  where public.ai_usage.request_count < greatest(1, least(max_requests, 100));
+  return found;
+end;
+$$;
+revoke all on function public.consume_haify_ai_quota(integer) from public;
+grant execute on function public.consume_haify_ai_quota(integer) to authenticated;
