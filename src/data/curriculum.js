@@ -1,6 +1,4 @@
 // HAIFY curriculum: 96 original lessons across six domains.
-// Each lesson includes objectives, course notes, an explained example,
-// a practical exercise, a worked correction and a knowledge check.
 export const curriculum = {
   "version": 1,
   "language": "fr",
@@ -43,7 +41,7 @@ export const curriculum = {
         "Communiquer et vendre avec éthique",
         "Piloter et développer un projet"
       ],
-      "lessons": 17
+      "lessons": 16
     },
     {
       "slug": "langues",
@@ -664,24 +662,8 @@ export const curriculum = {
     },
     {
       "domain_slug": "entrepreneuriat",
-      "title": "Construire un persona utile",
-      "position": 5,
-      "month_number": 2,
-      "summary": "Créer un portrait fondé sur des observations, pas sur des stéréotypes.",
-      "objectives": [
-        "Créer un portrait fondé sur des observations, pas sur des stéréotypes."
-      ],
-      "content_md": "## Objectifs\nCréer un portrait fondé sur des observations, pas sur des stéréotypes.\n\n## Cours\nUn persona résume un segment réel : contexte, objectifs, difficultés, critères de choix et habitudes. Il doit s’appuyer sur des données d’entretiens ou d’observation et être révisé lorsque de nouvelles informations arrivent.\n\n## Exemple expliqué\nUn persona pour des cours du soir peut être un salarié avec horaires variables qui recherche des séances flexibles.\n\n## Exercice pratique\nCrée un persona pour un service de cours de soutien en indiquant trois besoins et deux freins.\n\n## Corrigé détaillé\nExemple : lycéenne avec emploi du temps chargé ; besoins : explications progressives et exercices corrigés ; freins : transport et coût. Ce portrait est une hypothèse à valider.\n\n## Vérification des acquis\n**Question :** Un persona doit-il être inventé sans enquête ?\n\n**Réponse attendue :** Non, il doit synthétiser des observations et hypothèses vérifiables.",
-      "example": "Un persona pour des cours du soir peut être un salarié avec horaires variables qui recherche des séances flexibles.",
-      "exercise": "Crée un persona pour un service de cours de soutien en indiquant trois besoins et deux freins.",
-      "correction": "Exemple : lycéenne avec emploi du temps chargé ; besoins : explications progressives et exercices corrigés ; freins : transport et coût. Ce portrait est une hypothèse à valider.",
-      "quiz_question": "Un persona doit-il être inventé sans enquête ?",
-      "quiz_answer": "Non, il doit synthétiser des observations et hypothèses vérifiables."
-    },
-    {
-      "domain_slug": "entrepreneuriat",
       "title": "Tester une idée à petite échelle",
-      "position": 6,
+      "position": 5,
       "month_number": 2,
       "summary": "Concevoir une expérience simple avant d’investir beaucoup.",
       "objectives": [
@@ -697,7 +679,7 @@ export const curriculum = {
     {
       "domain_slug": "entrepreneuriat",
       "title": "Segmenter et choisir une cible",
-      "position": 7,
+      "position": 6,
       "month_number": 3,
       "summary": "Regrouper les clients selon besoins et comportements.",
       "objectives": [
@@ -713,7 +695,7 @@ export const curriculum = {
     {
       "domain_slug": "entrepreneuriat",
       "title": "Définir un modèle économique",
-      "position": 8,
+      "position": 7,
       "month_number": 3,
       "summary": "Expliquer comment l’activité crée, délivre et capture de la valeur.",
       "objectives": [
@@ -729,7 +711,7 @@ export const curriculum = {
     {
       "domain_slug": "entrepreneuriat",
       "title": "Calculer les coûts et le prix",
-      "position": 9,
+      "position": 8,
       "month_number": 3,
       "summary": "Distinguer coûts fixes, variables, coût unitaire et marge.",
       "objectives": [
@@ -745,7 +727,7 @@ export const curriculum = {
     {
       "domain_slug": "entrepreneuriat",
       "title": "Préparer un budget et une trésorerie",
-      "position": 10,
+      "position": 9,
       "month_number": 4,
       "summary": "Prévoir entrées, sorties et décalages de paiement.",
       "objectives": [
@@ -761,7 +743,7 @@ export const curriculum = {
     {
       "domain_slug": "entrepreneuriat",
       "title": "Organiser les opérations",
-      "position": 11,
+      "position": 10,
       "month_number": 4,
       "summary": "Décrire les étapes nécessaires pour fournir le produit ou service.",
       "objectives": [
@@ -777,7 +759,7 @@ export const curriculum = {
     {
       "domain_slug": "entrepreneuriat",
       "title": "Comprendre les bases juridiques et éthiques",
-      "position": 12,
+      "position": 11,
       "month_number": 4,
       "summary": "Identifier obligations, contrats, données et pratiques loyales.",
       "objectives": [
@@ -793,7 +775,7 @@ export const curriculum = {
     {
       "domain_slug": "entrepreneuriat",
       "title": "Construire une marque et un message",
-      "position": 13,
+      "position": 12,
       "month_number": 5,
       "summary": "Choisir une identité claire et cohérente.",
       "objectives": [
@@ -809,7 +791,7 @@ export const curriculum = {
     {
       "domain_slug": "entrepreneuriat",
       "title": "Communiquer et choisir ses canaux",
-      "position": 14,
+      "position": 13,
       "month_number": 5,
       "summary": "Adapter le canal au public et mesurer les retours.",
       "objectives": [
@@ -825,7 +807,7 @@ export const curriculum = {
     {
       "domain_slug": "entrepreneuriat",
       "title": "Vendre et fidéliser avec respect",
-      "position": 15,
+      "position": 14,
       "month_number": 6,
       "summary": "Écouter, présenter l’offre, répondre et assurer le suivi.",
       "objectives": [
@@ -841,7 +823,7 @@ export const curriculum = {
     {
       "domain_slug": "entrepreneuriat",
       "title": "Mesurer les résultats et améliorer",
-      "position": 16,
+      "position": 15,
       "month_number": 6,
       "summary": "Choisir des indicateurs et apprendre des résultats.",
       "objectives": [
@@ -857,7 +839,7 @@ export const curriculum = {
     {
       "domain_slug": "entrepreneuriat",
       "title": "Présenter un plan d’affaires synthétique",
-      "position": 17,
+      "position": 16,
       "month_number": 6,
       "summary": "Assembler problème, solution, marché, opérations et finances.",
       "objectives": [
@@ -1648,17 +1630,14 @@ export const curriculum = {
       "questions": [
         {
           "question": "Quel composant conserve les fichiers après l’arrêt ?",
-          "answer": "Le stockage (SSD ou disque dur).",
           "lesson_title": "Comprendre un ordinateur"
         },
         {
           "question": "À quoi sert principalement un dossier ?",
-          "answer": "À regrouper et organiser des fichiers.",
           "lesson_title": "Utiliser un système d’exploitation"
         },
         {
           "question": "Quel format est pratique pour échanger un document dont la mise en page doit rester stable ?",
-          "answer": "PDF.",
           "lesson_title": "Gérer les fichiers et formats"
         }
       ]
@@ -1671,17 +1650,14 @@ export const curriculum = {
       "questions": [
         {
           "question": "Quel élément aide à savoir qui est responsable d’une information ?",
-          "answer": "L’auteur ou l’organisme éditeur clairement identifié.",
           "lesson_title": "Naviguer sur Internet avec méthode"
         },
         {
           "question": "Quel appareil dirige les données entre le réseau local et d’autres réseaux ?",
-          "answer": "Le routeur.",
           "lesson_title": "Comprendre le réseau et Internet"
         },
         {
           "question": "Quel est le rôle du serveur web ?",
-          "answer": "Recevoir les requêtes et renvoyer les ressources ou données demandées.",
           "lesson_title": "Découvrir le fonctionnement du Web"
         }
       ]
@@ -1694,17 +1670,14 @@ export const curriculum = {
       "questions": [
         {
           "question": "Dans un tableau, que représente généralement une ligne ?",
-          "answer": "Un enregistrement ou une observation.",
           "lesson_title": "Comprendre les données et les tableaux"
         },
         {
           "question": "Quelle propriété signifie qu’un algorithme doit finir ?",
-          "answer": "La terminaison.",
           "lesson_title": "Premiers pas en algorithmique"
         },
         {
           "question": "Quel type convient à une valeur vrai/faux ?",
-          "answer": "Le type booléen.",
           "lesson_title": "Variables et types de données"
         }
       ]
@@ -1717,17 +1690,14 @@ export const curriculum = {
       "questions": [
         {
           "question": "Quel est le résultat de 7 >= 10 ?",
-          "answer": "Faux.",
           "lesson_title": "Conditions et décisions"
         },
         {
           "question": "Pourquoi une boucle tant que peut-elle devenir infinie ?",
-          "answer": "Parce que sa condition peut rester vraie si les variables ne progressent pas.",
           "lesson_title": "Boucles et répétitions"
         },
         {
           "question": "Quel est l’intérêt principal d’une fonction ?",
-          "answer": "Réutiliser une tâche clairement définie et isoler sa logique.",
           "lesson_title": "Fonctions et décomposition"
         }
       ]
@@ -1740,12 +1710,10 @@ export const curriculum = {
       "questions": [
         {
           "question": "Quel langage décrit principalement la structure du contenu web ?",
-          "answer": "HTML.",
           "lesson_title": "Découvrir HTML et la structure d’une page"
         },
         {
           "question": "Quel espace se trouve entre le contenu et la bordure ?",
-          "answer": "Le padding.",
           "lesson_title": "Mettre en forme avec CSS"
         }
       ]
@@ -1758,12 +1726,10 @@ export const curriculum = {
       "questions": [
         {
           "question": "Quel mécanisme déclenche une fonction lorsqu’un utilisateur clique ?",
-          "answer": "Un écouteur ou gestionnaire d’événement.",
           "lesson_title": "Découvrir JavaScript dans le navigateur"
         },
         {
           "question": "Quel est l’objectif d’un test fonctionnel ?",
-          "answer": "Vérifier qu’une fonctionnalité réalise correctement le comportement attendu.",
           "lesson_title": "Créer un mini-projet web et le tester"
         }
       ]
@@ -1776,37 +1742,30 @@ export const curriculum = {
       "questions": [
         {
           "question": "Quel composant conserve les fichiers après l’arrêt ?",
-          "answer": "Le stockage (SSD ou disque dur).",
           "lesson_title": "Comprendre un ordinateur"
         },
         {
           "question": "Quel format est pratique pour échanger un document dont la mise en page doit rester stable ?",
-          "answer": "PDF.",
           "lesson_title": "Gérer les fichiers et formats"
         },
         {
           "question": "Quel appareil dirige les données entre le réseau local et d’autres réseaux ?",
-          "answer": "Le routeur.",
           "lesson_title": "Comprendre le réseau et Internet"
         },
         {
           "question": "Dans un tableau, que représente généralement une ligne ?",
-          "answer": "Un enregistrement ou une observation.",
           "lesson_title": "Comprendre les données et les tableaux"
         },
         {
           "question": "Quel type convient à une valeur vrai/faux ?",
-          "answer": "Le type booléen.",
           "lesson_title": "Variables et types de données"
         },
         {
           "question": "Quel est l’intérêt principal d’une fonction ?",
-          "answer": "Réutiliser une tâche clairement définie et isoler sa logique.",
           "lesson_title": "Fonctions et décomposition"
         },
         {
           "question": "Quel est l’objectif d’un test fonctionnel ?",
-          "answer": "Vérifier qu’une fonctionnalité réalise correctement le comportement attendu.",
           "lesson_title": "Créer un mini-projet web et le tester"
         }
       ]
@@ -1819,17 +1778,14 @@ export const curriculum = {
       "questions": [
         {
           "question": "Quelle opération est prioritaire entre addition et multiplication ?",
-          "answer": "La multiplication.",
           "lesson_title": "Nombres et opérations"
         },
         {
           "question": "Comment obtenir un dénominateur commun ?",
-          "answer": "En utilisant un multiple commun des dénominateurs.",
           "lesson_title": "Fractions et nombres décimaux"
         },
         {
           "question": "15 % sous forme décimale vaut combien ?",
-          "answer": "0,15.",
           "lesson_title": "Pourcentages et proportionnalité"
         }
       ]
@@ -1842,17 +1798,14 @@ export const curriculum = {
       "questions": [
         {
           "question": "Combien vaut a^0 pour a non nul ?",
-          "answer": "1.",
           "lesson_title": "Puissances et racines"
         },
         {
           "question": "Quels termes peut-on additionner directement ?",
-          "answer": "Les termes semblables, ayant la même partie littérale.",
           "lesson_title": "Expressions algébriques"
         },
         {
           "question": "Quelle opération inverse l’addition de 7 ?",
-          "answer": "La soustraction de 7.",
           "lesson_title": "Équations du premier degré"
         }
       ]
@@ -1865,17 +1818,14 @@ export const curriculum = {
       "questions": [
         {
           "question": "Que signifie une solution d’un système ?",
-          "answer": "Un couple de valeurs qui vérifie toutes les équations du système.",
           "lesson_title": "Systèmes de deux équations"
         },
         {
           "question": "Comment vérifier une factorisation ?",
-          "answer": "En développant le produit obtenu.",
           "lesson_title": "Factorisation"
         },
         {
           "question": "Combien d’images une fonction donne-t-elle à une valeur de son domaine ?",
-          "answer": "Une seule.",
           "lesson_title": "Fonctions et images"
         }
       ]
@@ -1888,17 +1838,14 @@ export const curriculum = {
       "questions": [
         {
           "question": "Que représente b dans f(x)=ax+b ?",
-          "answer": "L’ordonnée à l’origine.",
           "lesson_title": "Fonctions affines et droites"
         },
         {
           "question": "Que lit-on sur l’axe horizontal dans un graphique classique de fonction ?",
-          "answer": "La variable d’entrée x.",
           "lesson_title": "Lire un graphique"
         },
         {
           "question": "Quel côté est l’hypoténuse ?",
-          "answer": "Le côté opposé à l’angle droit.",
           "lesson_title": "Géométrie plane et théorème de Pythagore"
         }
       ]
@@ -1911,12 +1858,10 @@ export const curriculum = {
       "questions": [
         {
           "question": "Combien de cm³ contient un litre ?",
-          "answer": "1000 cm³.",
           "lesson_title": "Volumes et unités"
         },
         {
           "question": "Quelle mesure est peu sensible aux valeurs extrêmes : moyenne ou médiane ?",
-          "answer": "La médiane.",
           "lesson_title": "Statistiques descriptives"
         }
       ]
@@ -1929,12 +1874,10 @@ export const curriculum = {
       "questions": [
         {
           "question": "Quelle est la probabilité d’un événement impossible ?",
-          "answer": "0.",
           "lesson_title": "Probabilités simples"
         },
         {
           "question": "Quelle étape permet de détecter une erreur de calcul ?",
-          "answer": "La vérification du résultat par substitution, estimation ou calcul inverse.",
           "lesson_title": "Méthode de résolution et démonstration"
         }
       ]
@@ -1947,37 +1890,30 @@ export const curriculum = {
       "questions": [
         {
           "question": "Quelle opération est prioritaire entre addition et multiplication ?",
-          "answer": "La multiplication.",
           "lesson_title": "Nombres et opérations"
         },
         {
           "question": "15 % sous forme décimale vaut combien ?",
-          "answer": "0,15.",
           "lesson_title": "Pourcentages et proportionnalité"
         },
         {
           "question": "Quels termes peut-on additionner directement ?",
-          "answer": "Les termes semblables, ayant la même partie littérale.",
           "lesson_title": "Expressions algébriques"
         },
         {
           "question": "Que signifie une solution d’un système ?",
-          "answer": "Un couple de valeurs qui vérifie toutes les équations du système.",
           "lesson_title": "Systèmes de deux équations"
         },
         {
           "question": "Combien d’images une fonction donne-t-elle à une valeur de son domaine ?",
-          "answer": "Une seule.",
           "lesson_title": "Fonctions et images"
         },
         {
           "question": "Quel côté est l’hypoténuse ?",
-          "answer": "Le côté opposé à l’angle droit.",
           "lesson_title": "Géométrie plane et théorème de Pythagore"
         },
         {
           "question": "Quelle étape permet de détecter une erreur de calcul ?",
-          "answer": "La vérification du résultat par substitution, estimation ou calcul inverse.",
           "lesson_title": "Méthode de résolution et démonstration"
         }
       ]
@@ -1990,17 +1926,14 @@ export const curriculum = {
       "questions": [
         {
           "question": "Une idée seule prouve-t-elle qu’un marché existe ?",
-          "answer": "Non, il faut vérifier le besoin et la volonté de payer ou d’utiliser la solution.",
           "lesson_title": "Comprendre l’entrepreneuriat"
         },
         {
           "question": "Pourquoi poser des questions ouvertes pendant un entretien ?",
-          "answer": "Pour laisser la personne décrire ses expériences sans lui suggérer la réponse.",
           "lesson_title": "Observer les besoins des clients"
         },
         {
           "question": "Quels trois éléments doit-on retrouver dans une proposition de valeur ?",
-          "answer": "Client ciblé, problème ou besoin, bénéfice de la solution.",
           "lesson_title": "Formuler une proposition de valeur"
         }
       ]
@@ -2013,17 +1946,10 @@ export const curriculum = {
       "questions": [
         {
           "question": "Pourquoi observer les concurrents ?",
-          "answer": "Pour comprendre les alternatives existantes et identifier un positionnement réaliste.",
           "lesson_title": "Étudier un marché"
         },
         {
-          "question": "Un persona doit-il être inventé sans enquête ?",
-          "answer": "Non, il doit synthétiser des observations et hypothèses vérifiables.",
-          "lesson_title": "Construire un persona utile"
-        },
-        {
           "question": "Pourquoi faut-il définir un critère de succès avant le test ?",
-          "answer": "Pour éviter d’interpréter les résultats uniquement selon ses attentes.",
           "lesson_title": "Tester une idée à petite échelle"
         }
       ]
@@ -2036,17 +1962,14 @@ export const curriculum = {
       "questions": [
         {
           "question": "Quelle différence entre segment et cible ?",
-          "answer": "Le segment est un groupe identifié ; la cible est le groupe que l’on décide de servir en priorité.",
           "lesson_title": "Segmenter et choisir une cible"
         },
         {
           "question": "Que représente une source de revenus ?",
-          "answer": "La manière dont l’activité reçoit de l’argent en échange de la valeur fournie.",
           "lesson_title": "Définir un modèle économique"
         },
         {
           "question": "Pourquoi ne faut-il pas confondre marge et bénéfice net ?",
-          "answer": "Parce que le bénéfice net tient compte de l’ensemble des charges, pas seulement du coût variable.",
           "lesson_title": "Calculer les coûts et le prix"
         }
       ]
@@ -2059,17 +1982,14 @@ export const curriculum = {
       "questions": [
         {
           "question": "Que mesure la trésorerie ?",
-          "answer": "L’argent disponible et les flux de liquidités.",
           "lesson_title": "Préparer un budget et une trésorerie"
         },
         {
           "question": "Pourquoi formaliser les étapes d’un processus ?",
-          "answer": "Pour réduire les erreurs et rendre le service reproductible.",
           "lesson_title": "Organiser les opérations"
         },
         {
           "question": "Pourquoi une promesse commerciale doit-elle être vérifiable ?",
-          "answer": "Pour ne pas tromper le client et préserver la confiance.",
           "lesson_title": "Comprendre les bases juridiques et éthiques"
         }
       ]
@@ -2082,12 +2002,10 @@ export const curriculum = {
       "questions": [
         {
           "question": "Une marque peut-elle promettre une qualité qu’elle ne garantit pas ?",
-          "answer": "Non, la promesse doit correspondre à l’expérience réellement fournie.",
           "lesson_title": "Construire une marque et un message"
         },
         {
           "question": "Quel indicateur permet de comparer le coût d’acquisition de deux canaux ?",
-          "answer": "Le coût par client acquis.",
           "lesson_title": "Communiquer et choisir ses canaux"
         }
       ]
@@ -2100,17 +2018,14 @@ export const curriculum = {
       "questions": [
         {
           "question": "Quel comportement renforce durablement la confiance ?",
-          "answer": "La transparence et le respect des engagements.",
           "lesson_title": "Vendre et fidéliser avec respect"
         },
         {
           "question": "Pourquoi éviter de suivre trop d’indicateurs ?",
-          "answer": "Parce qu’un tableau trop chargé masque les priorités et complique les décisions.",
           "lesson_title": "Mesurer les résultats et améliorer"
         },
         {
           "question": "Quel est le rôle principal d’un plan d’affaires ?",
-          "answer": "Organiser et tester la cohérence du projet et communiquer ses hypothèses aux partenaires.",
           "lesson_title": "Présenter un plan d’affaires synthétique"
         }
       ]
@@ -2123,38 +2038,31 @@ export const curriculum = {
       "questions": [
         {
           "question": "Une idée seule prouve-t-elle qu’un marché existe ?",
-          "answer": "Non, il faut vérifier le besoin et la volonté de payer ou d’utiliser la solution.",
           "lesson_title": "Comprendre l’entrepreneuriat"
         },
         {
           "question": "Quels trois éléments doit-on retrouver dans une proposition de valeur ?",
-          "answer": "Client ciblé, problème ou besoin, bénéfice de la solution.",
           "lesson_title": "Formuler une proposition de valeur"
         },
         {
-          "question": "Un persona doit-il être inventé sans enquête ?",
-          "answer": "Non, il doit synthétiser des observations et hypothèses vérifiables.",
-          "lesson_title": "Construire un persona utile"
+          "question": "Pourquoi faut-il définir un critère de succès avant le test ?",
+          "lesson_title": "Tester une idée à petite échelle"
         },
         {
-          "question": "Quelle différence entre segment et cible ?",
-          "answer": "Le segment est un groupe identifié ; la cible est le groupe que l’on décide de servir en priorité.",
-          "lesson_title": "Segmenter et choisir une cible"
+          "question": "Que représente une source de revenus ?",
+          "lesson_title": "Définir un modèle économique"
         },
         {
-          "question": "Pourquoi ne faut-il pas confondre marge et bénéfice net ?",
-          "answer": "Parce que le bénéfice net tient compte de l’ensemble des charges, pas seulement du coût variable.",
-          "lesson_title": "Calculer les coûts et le prix"
+          "question": "Que mesure la trésorerie ?",
+          "lesson_title": "Préparer un budget et une trésorerie"
         },
         {
-          "question": "Pourquoi une promesse commerciale doit-elle être vérifiable ?",
-          "answer": "Pour ne pas tromper le client et préserver la confiance.",
-          "lesson_title": "Comprendre les bases juridiques et éthiques"
+          "question": "Une marque peut-elle promettre une qualité qu’elle ne garantit pas ?",
+          "lesson_title": "Construire une marque et un message"
         },
         {
-          "question": "Pourquoi éviter de suivre trop d’indicateurs ?",
-          "answer": "Parce qu’un tableau trop chargé masque les priorités et complique les décisions.",
-          "lesson_title": "Mesurer les résultats et améliorer"
+          "question": "Quel est le rôle principal d’un plan d’affaires ?",
+          "lesson_title": "Présenter un plan d’affaires synthétique"
         }
       ]
     },
@@ -2166,17 +2074,14 @@ export const curriculum = {
       "questions": [
         {
           "question": "Combien de lettres compte l’alphabet anglais ?",
-          "answer": "26.",
           "lesson_title": "Alphabet et sons essentiels en anglais"
         },
         {
           "question": "Quelle question demande le nom d’une personne ?",
-          "answer": "What is your name?",
           "lesson_title": "Salutations et présentation"
         },
         {
           "question": "Quelle forme de be accompagne « they » ?",
-          "answer": "Are.",
           "lesson_title": "Pronoms personnels et verbe be"
         }
       ]
@@ -2189,17 +2094,14 @@ export const curriculum = {
       "questions": [
         {
           "question": "Quel article indéfini précède généralement un son voyelle ?",
-          "answer": "An.",
           "lesson_title": "Articles, noms et pluriels"
         },
         {
           "question": "Quel auxiliaire utilise-t-on avec he/she/it dans une question au présent simple ?",
-          "answer": "Does.",
           "lesson_title": "Présent simple et habitudes"
         },
         {
           "question": "Quel mot interrogatif demande une raison ?",
-          "answer": "Why.",
           "lesson_title": "Questions et mots interrogatifs"
         }
       ]
@@ -2212,17 +2114,14 @@ export const curriculum = {
       "questions": [
         {
           "question": "Quel auxiliaire précède le verbe en -ing ?",
-          "answer": "Am, is ou are.",
           "lesson_title": "Présent continu"
         },
         {
           "question": "Quelle préposition accompagne souvent une heure précise ?",
-          "answer": "At.",
           "lesson_title": "Prépositions de lieu et de temps"
         },
         {
           "question": "Quel auxiliaire sert à former une question au prétérit ?",
-          "answer": "Did.",
           "lesson_title": "Passé simple des verbes réguliers"
         }
       ]
@@ -2235,17 +2134,14 @@ export const curriculum = {
       "questions": [
         {
           "question": "Quel est le prétérit de « go » ?",
-          "answer": "Went.",
           "lesson_title": "Verbes irréguliers fréquents"
         },
         {
           "question": "Quelle forme exprime souvent une intention déjà prévue ?",
-          "answer": "Be going to.",
           "lesson_title": "Futur avec going to et will"
         },
         {
           "question": "Quel modal sert à donner un conseil ?",
-          "answer": "Should.",
           "lesson_title": "Exprimer capacité, obligation et conseil"
         }
       ]
@@ -2258,12 +2154,10 @@ export const curriculum = {
       "questions": [
         {
           "question": "Quel est le comparatif de « good » ?",
-          "answer": "Better.",
           "lesson_title": "Comparer et décrire"
         },
         {
           "question": "Quel est l’objectif d’un résumé ?",
-          "answer": "Restituer l’idée essentielle de façon concise.",
           "lesson_title": "Lire un texte court avec stratégie"
         }
       ]
@@ -2276,12 +2170,10 @@ export const curriculum = {
       "questions": [
         {
           "question": "Quel élément aide le destinataire à comprendre immédiatement le sujet ?",
-          "answer": "L’objet du message.",
           "lesson_title": "Écrire un e-mail simple et poli"
         },
         {
           "question": "Quel connecteur introduit souvent une opposition ?",
-          "answer": "However.",
           "lesson_title": "Conversation, opinion et bilan"
         }
       ]
@@ -2294,37 +2186,30 @@ export const curriculum = {
       "questions": [
         {
           "question": "Combien de lettres compte l’alphabet anglais ?",
-          "answer": "26.",
           "lesson_title": "Alphabet et sons essentiels en anglais"
         },
         {
           "question": "Quelle forme de be accompagne « they » ?",
-          "answer": "Are.",
           "lesson_title": "Pronoms personnels et verbe be"
         },
         {
           "question": "Quel auxiliaire utilise-t-on avec he/she/it dans une question au présent simple ?",
-          "answer": "Does.",
           "lesson_title": "Présent simple et habitudes"
         },
         {
           "question": "Quel auxiliaire précède le verbe en -ing ?",
-          "answer": "Am, is ou are.",
           "lesson_title": "Présent continu"
         },
         {
           "question": "Quel auxiliaire sert à former une question au prétérit ?",
-          "answer": "Did.",
           "lesson_title": "Passé simple des verbes réguliers"
         },
         {
           "question": "Quel modal sert à donner un conseil ?",
-          "answer": "Should.",
           "lesson_title": "Exprimer capacité, obligation et conseil"
         },
         {
           "question": "Quel connecteur introduit souvent une opposition ?",
-          "answer": "However.",
           "lesson_title": "Conversation, opinion et bilan"
         }
       ]
@@ -2337,17 +2222,14 @@ export const curriculum = {
       "questions": [
         {
           "question": "Pourquoi ne faire varier qu’une variable principale à la fois ?",
-          "answer": "Pour mieux attribuer les différences observées à cette variable.",
           "lesson_title": "La démarche scientifique"
         },
         {
           "question": "Pourquoi écrire l’unité après une valeur ?",
-          "answer": "Pour préciser la grandeur mesurée et éviter les ambiguïtés.",
           "lesson_title": "Mesures, unités et incertitudes"
         },
         {
           "question": "Comment appelle-t-on le passage du liquide au gaz ?",
-          "answer": "La vaporisation.",
           "lesson_title": "Matière et états physiques"
         }
       ]
@@ -2360,17 +2242,14 @@ export const curriculum = {
       "questions": [
         {
           "question": "Qu’est-ce qui définit un élément chimique ?",
-          "answer": "Son nombre de protons.",
           "lesson_title": "Atomes, molécules et éléments"
         },
         {
           "question": "La filtration sépare-t-elle le sel déjà dissous dans l’eau ?",
-          "answer": "Non, les ions ou molécules dissous passent avec le liquide.",
           "lesson_title": "Mélanges et séparation"
         },
         {
           "question": "Que conserve une équation chimique équilibrée ?",
-          "answer": "Le nombre d’atomes de chaque élément.",
           "lesson_title": "Réactions chimiques et conservation"
         }
       ]
@@ -2383,17 +2262,14 @@ export const curriculum = {
       "questions": [
         {
           "question": "Quelle formule relie vitesse moyenne, distance et durée ?",
-          "answer": "v = distance / durée.",
           "lesson_title": "Mouvement et vitesse"
         },
         {
           "question": "Que signifie une résultante des forces nulle ?",
-          "answer": "Les forces se compensent ; l’accélération est nulle.",
           "lesson_title": "Forces et équilibre"
         },
         {
           "question": "L’énergie disparaît-elle lors d’une conversion ?",
-          "answer": "Non, elle se transforme ou se transfère.",
           "lesson_title": "Énergie et transformations"
         }
       ]
@@ -2406,17 +2282,14 @@ export const curriculum = {
       "questions": [
         {
           "question": "Quelle unité mesure l’intensité du courant ?",
-          "answer": "L’ampère.",
           "lesson_title": "Électricité et circuits simples"
         },
         {
           "question": "Quelle est l’unité de base du vivant ?",
-          "answer": "La cellule.",
           "lesson_title": "Cellules et organisation du vivant"
         },
         {
           "question": "Quel système transporte les nutriments dans l’organisme ?",
-          "answer": "Le système circulatoire, notamment le sang.",
           "lesson_title": "Nutrition et fonctionnement du corps"
         }
       ]
@@ -2429,12 +2302,10 @@ export const curriculum = {
       "questions": [
         {
           "question": "Quel rôle jouent les décomposeurs ?",
-          "answer": "Ils recyclent la matière organique en éléments réutilisables dans l’écosystème.",
           "lesson_title": "Écosystèmes et biodiversité"
         },
         {
           "question": "Le climat se décrit-il à partir d’une seule journée ?",
-          "answer": "Non, il nécessite des observations sur une longue période.",
           "lesson_title": "Terre, atmosphère et climat"
         }
       ]
@@ -2447,12 +2318,10 @@ export const curriculum = {
       "questions": [
         {
           "question": "Quelle action intervient avant le recyclage dans la hiérarchie des déchets ?",
-          "answer": "La prévention ou réduction à la source.",
           "lesson_title": "Ressources, pollution et durabilité"
         },
         {
           "question": "Pourquoi faut-il mentionner les limites d’une expérience ?",
-          "answer": "Pour montrer ce que les données permettent réellement de conclure et ce qui reste incertain.",
           "lesson_title": "Lire des données et communiquer un résultat scientifique"
         }
       ]
@@ -2465,37 +2334,30 @@ export const curriculum = {
       "questions": [
         {
           "question": "Pourquoi ne faire varier qu’une variable principale à la fois ?",
-          "answer": "Pour mieux attribuer les différences observées à cette variable.",
           "lesson_title": "La démarche scientifique"
         },
         {
           "question": "Comment appelle-t-on le passage du liquide au gaz ?",
-          "answer": "La vaporisation.",
           "lesson_title": "Matière et états physiques"
         },
         {
           "question": "La filtration sépare-t-elle le sel déjà dissous dans l’eau ?",
-          "answer": "Non, les ions ou molécules dissous passent avec le liquide.",
           "lesson_title": "Mélanges et séparation"
         },
         {
           "question": "Quelle formule relie vitesse moyenne, distance et durée ?",
-          "answer": "v = distance / durée.",
           "lesson_title": "Mouvement et vitesse"
         },
         {
           "question": "L’énergie disparaît-elle lors d’une conversion ?",
-          "answer": "Non, elle se transforme ou se transfère.",
           "lesson_title": "Énergie et transformations"
         },
         {
           "question": "Quel système transporte les nutriments dans l’organisme ?",
-          "answer": "Le système circulatoire, notamment le sang.",
           "lesson_title": "Nutrition et fonctionnement du corps"
         },
         {
           "question": "Pourquoi faut-il mentionner les limites d’une expérience ?",
-          "answer": "Pour montrer ce que les données permettent réellement de conclure et ce qui reste incertain.",
           "lesson_title": "Lire des données et communiquer un résultat scientifique"
         }
       ]
@@ -2508,17 +2370,14 @@ export const curriculum = {
       "questions": [
         {
           "question": "Pourquoi décrire un comportement plutôt que se définir par une étiquette ?",
-          "answer": "Parce qu’un comportement précis peut être observé, évalué et amélioré.",
           "lesson_title": "Identifier ses forces et ses besoins"
         },
         {
           "question": "Quel élément rend un objectif mesurable ?",
-          "answer": "Un indicateur observable permettant de vérifier le résultat.",
           "lesson_title": "Définir un objectif utile"
         },
         {
           "question": "Une valeur se manifeste surtout par quoi ?",
-          "answer": "Par des choix et des comportements concrets.",
           "lesson_title": "Valeurs et responsabilité"
         }
       ]
@@ -2531,17 +2390,14 @@ export const curriculum = {
       "questions": [
         {
           "question": "Pourquoi garder une marge dans un planning ?",
-          "answer": "Pour absorber les imprévus et éviter qu’un retard désorganise toute la journée.",
           "lesson_title": "Planifier son temps"
         },
         {
           "question": "Pourquoi reformuler avec ses propres mots ?",
-          "answer": "Pour vérifier qu’on a compris et renforcer la mémorisation.",
           "lesson_title": "Prendre des notes efficacement"
         },
         {
           "question": "Quelle méthode consiste à essayer de retrouver une réponse sans consulter le cours ?",
-          "answer": "Le rappel actif.",
           "lesson_title": "Apprendre et mémoriser durablement"
         }
       ]
@@ -2554,17 +2410,14 @@ export const curriculum = {
       "questions": [
         {
           "question": "Pourquoi découper une tâche complexe ?",
-          "answer": "Pour réduire la charge mentale et rendre le démarrage plus facile.",
           "lesson_title": "Concentration et environnement de travail"
         },
         {
           "question": "Quelle technique vérifie qu’on a bien compris l’autre ?",
-          "answer": "La reformulation suivie d’une confirmation.",
           "lesson_title": "Écoute active et empathie"
         },
         {
           "question": "Quel type de phrase favorise un échange moins accusateur ?",
-          "answer": "Une phrase en « je » centrée sur les faits et le besoin.",
           "lesson_title": "S’exprimer clairement et avec respect"
         }
       ]
@@ -2577,17 +2430,14 @@ export const curriculum = {
       "questions": [
         {
           "question": "Pourquoi les responsabilités doivent-elles être explicites ?",
-          "answer": "Pour éviter les tâches oubliées, les doublons et les malentendus.",
           "lesson_title": "Coopérer et partager les responsabilités"
         },
         {
           "question": "Une stratégie saine doit-elle augmenter la pression ou aider à retrouver des repères ?",
-          "answer": "Elle doit aider à retrouver des repères et du soutien.",
           "lesson_title": "Comprendre et réguler le stress"
         },
         {
           "question": "Quel est le premier objectif d’une médiation ?",
-          "answer": "Comprendre les points de vue et clarifier le désaccord.",
           "lesson_title": "Résoudre un conflit"
         }
       ]
@@ -2600,12 +2450,10 @@ export const curriculum = {
       "questions": [
         {
           "question": "Pourquoi définir les critères avant de comparer ?",
-          "answer": "Pour limiter les décisions biaisées par une préférence déjà formée.",
           "lesson_title": "Prendre une décision raisonnée"
         },
         {
           "question": "Une opinion devient-elle automatiquement un fait parce qu’elle est populaire ?",
-          "answer": "Non, sa popularité ne remplace pas les preuves.",
           "lesson_title": "Esprit critique et information"
         }
       ]
@@ -2618,12 +2466,10 @@ export const curriculum = {
       "questions": [
         {
           "question": "Pourquoi un projet doit-il pouvoir évoluer ?",
-          "answer": "Parce que les expériences et informations nouvelles peuvent modifier les priorités et les moyens.",
           "lesson_title": "Construire un projet personnel"
         },
         {
           "question": "Demander de l’aide est-il contraire à l’autonomie ?",
-          "answer": "Non, savoir identifier quand et à qui demander de l’aide fait partie de l’autonomie.",
           "lesson_title": "Autonomie, intégrité et bilan final"
         }
       ]
@@ -2636,37 +2482,30 @@ export const curriculum = {
       "questions": [
         {
           "question": "Pourquoi décrire un comportement plutôt que se définir par une étiquette ?",
-          "answer": "Parce qu’un comportement précis peut être observé, évalué et amélioré.",
           "lesson_title": "Identifier ses forces et ses besoins"
         },
         {
           "question": "Une valeur se manifeste surtout par quoi ?",
-          "answer": "Par des choix et des comportements concrets.",
           "lesson_title": "Valeurs et responsabilité"
         },
         {
           "question": "Pourquoi reformuler avec ses propres mots ?",
-          "answer": "Pour vérifier qu’on a compris et renforcer la mémorisation.",
           "lesson_title": "Prendre des notes efficacement"
         },
         {
           "question": "Pourquoi découper une tâche complexe ?",
-          "answer": "Pour réduire la charge mentale et rendre le démarrage plus facile.",
           "lesson_title": "Concentration et environnement de travail"
         },
         {
           "question": "Quel type de phrase favorise un échange moins accusateur ?",
-          "answer": "Une phrase en « je » centrée sur les faits et le besoin.",
           "lesson_title": "S’exprimer clairement et avec respect"
         },
         {
           "question": "Quel est le premier objectif d’une médiation ?",
-          "answer": "Comprendre les points de vue et clarifier le désaccord.",
           "lesson_title": "Résoudre un conflit"
         },
         {
           "question": "Demander de l’aide est-il contraire à l’autonomie ?",
-          "answer": "Non, savoir identifier quand et à qui demander de l’aide fait partie de l’autonomie.",
           "lesson_title": "Autonomie, intégrité et bilan final"
         }
       ]
