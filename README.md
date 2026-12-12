@@ -1,35 +1,35 @@
-# HAIFY — Prototype de plateforme éducative
+# HAIFY — Prototype pédagogique
 
-Branche de travail : `prototype/haify-complet`. La branche `main` reste inchangée et aucune publication publique n'a été effectuée.
+Branche de revue : `prototype/haify-complet`. La branche `main` reste inchangée. Aucune publication publique ni aucun paiement réel n'est activé.
 
-## Fonctionnalités visibles
-- Interface responsive en français.
-- 6 domaines, 16 entrées de programme par domaine (96 leçons prévues).
-- Parcours de 6 mois par domaine, à 3 USD/mois/domaine.
-- Navigation des leçons, objectifs, support, exercice et correction indicative.
-- Aperçu de l'évaluation finale, espace apprenant, inscription/connexion et administration en mode démonstration.
+## Programme pédagogique rédigé
+- 6 domaines : informatique, mathématiques, entrepreneuriat, langues (anglais), sciences et développement personnel.
+- 16 leçons par domaine, soit 96 leçons.
+- Chaque leçon comprend objectifs, support de cours, exemple expliqué, exercice et corrigé indicatif.
+- Un examen final par domaine, avec 7 questions, barème total de 100 points et corrigés/critères attendus.
+- Les contenus sont accessibles depuis les pages de leçons et d'évaluation de l'interface.
 
-## Fondation technique ajoutée
-- `supabase/schema.sql` : tables profils, progression, soumissions et accès aux domaines.
-- Politiques Row Level Security pour cloisonner les données.
-- `api/tutor.js` : fonction serveur d'exemple qui vérifie la session Supabase avant d'appeler OpenAI.
-- `.env.example` : variables d'environnement nécessaires.
-- `DEPLOIEMENT.md` : étapes de configuration et de mise en service.
+Les contenus constituent une première version pédagogique complète à relire et à faire valider par des enseignants compétents avant usage certifiant. Les examens de langues comprennent aussi des activités orales/écoute qui nécessitent un support audio ou une évaluation humaine pour être notées correctement.
 
-## Paiement
-Aucun prestataire de paiement n'est intégré. Aucun paiement réel n'est accepté et aucun parcours de redirection n'est activé.
+## Fondation technique
+- Schéma Supabase initial : profils, progression, soumissions et accès aux domaines.
+- Politiques Row Level Security.
+- Exemple de fonction serveur pour le tuteur IA, avec authentification Supabase.
+- Variables d'environnement documentées dans `.env.example`.
 
-## Limites à régler avant lancement
-- Les 96 intitulés de leçons existent, mais les supports pédagogiques complets et vérifiés restent à rédiger.
-- L'authentification, la sauvegarde de progression et l'administration doivent encore être raccordées à Supabase dans l'interface.
-- La fonction IA nécessite une clé API côté serveur, des quotas et des tests.
-- Le build et les tests doivent être exécutés après installation des dépendances.
-- Il faut ajouter les documents légaux, les procédures de confidentialité/suppression des données et les règles adaptées aux apprenants mineurs.
+## À terminer avant une ouverture réelle
+- Relier les formulaires d'inscription/connexion et la progression à Supabase.
+- Configurer et tester le tuteur IA, les quotas et les coûts.
+- Construire une administration opérationnelle.
+- Tester l'ensemble (build, tests fonctionnels, sécurité, mobile et accessibilité).
+- Préparer confidentialité, conditions d'utilisation, gestion des comptes et règles adaptées aux apprenants mineurs.
 
-## Démarrage local
+## Paiements
+Aucun prestataire de paiement n'est intégré. Aucun paiement ni prélèvement n'est possible dans ce prototype.
+
+## Lancer localement
 ```bash
 npm install
 npm run dev
 ``
-
-Ne jamais exposer de clé privée ou de clé service-role dans le navigateur. Voir `DEPLOIEMENT.md` avant toute configuration.
+Voir `DEPLOIEMENT.md` pour les étapes de configuration. Ne jamais exposer de clé privée dans le navigateur.
