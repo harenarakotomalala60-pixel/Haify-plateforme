@@ -50,6 +50,12 @@ export default async function handler(req, res) {
   }
   if (totalPoints <= 0 || totalPoints > 1000) return res.status(400).json({ error: 'Barème invalide.' });
 
+  const lessonNumber = Number(body.lessonNumber);
+  if (kind === 'lesson' && (!Number.isInteger(lessonNumber) || lessonNumber < 1 || lessonNumber > 16 || items.length !== 1)) {
+    return res.status(400).json({ error: 'Leçon invalide.' });
+  }
+  if (kind === 'exam' && items.length < 2) return res.status(400).json({ error: 'Examen invalide.' });
+
   const rubric = items.map((item, index) => ({
     index,
     points: item.points,
@@ -125,11 +131,11 @@ export default async function handler(req, res) {
     } else {
       const itemAnswer = items[0].answer;
       const { data, error: saveError } = await supabase.from('lesson_submissions')
-        .insert({ user_id: user.id, domain_id: domainId, lesson_number: Number(body.lessonNumber), answer: itemAnswer, feedback, score })
+        .insert({ user_id: user.id, domain_id: domainId, lesson_number: lessonNumber, answer: itemAnswer, feedback, score })
         .select('id,score,created_at').single();
       if (saveError) return res.status(503).json({ error: 'La correction est prête, mais son enregistrement a échoué.' });
       const { error: progressError } = await supabase.from('lesson_progress').upsert({
-        user_id: user.id, domain_id: domainId, lesson_number: Number(body.lessonNumber),
+        user_id: user.id, domain_id: domainId, lesson_number: lessonNumber,
         completed: true, updated_at: new Date().toISOString()
       }, { onConflict: 'user_id,domain_id,lesson_number' });
       if (progressError) return res.status(503).json({ error: 'La réponse est enregistrée, mais la progression n’a pas pu être mise à jour.' });
