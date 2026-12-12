@@ -77,3 +77,55 @@ create policy "access admin manage" on public.domain_access for all
 using (public.is_haify_admin()) with check (public.is_haify_admin());
 
 -- Le rôle admin doit être attribué manuellement depuis le tableau de bord Supabase.
+
+
+-- Création automatique du profil à chaque inscription Supabase Auth.
+create or replace function public.handle_new_haify_user()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  insert into public.profiles (id, full_name, role)
+  values (new.id, coalesce(new.raw_user_meta_data->>'full_name', ''), 'learner')
+  on conflict (id) do nothing;
+  return new;
+end;
+$$;
+
+drop trigger if exists on_auth_user_created_haify on auth.users;
+create trigger on_auth_user_created_haify
+after insert on auth.users
+for each row execute procedure public.handle_new_haify_user();
+
+-- Examens finaux : une soumission par tentative, historique conservé.
+create table if not exists public.exam_submissions (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  domain_id text not null,
+  answers jsonb not null,
+  feedback text not null default '',
+  score numeric(5,2) not null check (score between 0 and 100),
+  passed boolean not null default false,
+  created_at timestamptz not null default now()
+);
+
+alter table public.exam_submissions enable row level security;
+
+drop policy if exists "exam submissions own or admin" on public.exam_submissions;
+create policy "exam submissions own or admin" on public.exam_submissions
+for select using (user_id = auth.uid() or public.is_haify_admin());
+
+drop policy if exists "exam submissions create own" on public.exam_submissions;
+create policy "exam submissions create own" on public.exam_submissions
+for insert with check (user_id = auth.uid());
+
+create index if not exists lesson_progress_user_domain_idx
+  on public.lesson_progress(user_id, domain_id);
+create index if not exists lesson_submissions_user_created_idx
+  on public.lesson_submissions(user_id, created_at desc);
+create index if not exists exam_submissions_user_created_idx
+  on public.exam_submissions(user_id, created_at desc);
+create index if not exists domain_access_user_status_idx
+  on public.domain_access(user_id, status);
