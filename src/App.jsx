@@ -16,7 +16,7 @@ const emptyStats={progress:[],lessonResults:[],examResults:[],access:[]};
 
 function App(){
  const [page,setPage]=useState('home'),[course,setCourse]=useState(courses[0]),[lesson,setLesson]=useState(0),[menu,setMenu]=useState(false),[query,setQuery]=useState(''),[showCorrection,setShowCorrection]=useState(false),[answer,setAnswer]=useState(''),[toast,setToast]=useState(''),[authMode,setAuthMode]=useState('connexion');
- const [user,setUser]=useState(null),[profile,setProfile]=useState(null),[authEmail,setAuthEmail]=useState(''),[authPassword,setAuthPassword]=useState(''),[fullName,setFullName]=useState(''),[busy,setBusy]=useState(false);
+ const [user,setUser]=useState(null),[profile,setProfile]=useState(null),[authEmail,setAuthEmail]=useState(''),[authPassword,setAuthPassword]=useState(''),[fullName,setFullName]=useState(''),[newPassword,setNewPassword]=useState(''),[busy,setBusy]=useState(false);
  const [stats,setStats]=useState(emptyStats),[tutorQuestion,setTutorQuestion]=useState(''),[tutorAnswer,setTutorAnswer]=useState(''),[tutorBusy,setTutorBusy]=useState(false);
  const [examAnswers,setExamAnswers]=useState({}),[examResult,setExamResult]=useState(null),[adminData,setAdminData]=useState({profiles:[],lessons:[],exams:[],access:[]}),[adminBusy,setAdminBusy]=useState(false);
  const notify=(s)=>{setToast(s);window.setTimeout(()=>setToast(''),4200)};
@@ -31,7 +31,7 @@ function App(){
  useEffect(()=>{
   if(!supabaseReady) return;
   supabase.auth.getSession().then(({data})=>setUser(data.session?.user||null));
-  const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,session)=>setUser(session?.user||null));
+  const {data:{subscription}}=supabase.auth.onAuthStateChange((event,session)=>{setUser(session?.user||null);if(event==='PASSWORD_RECOVERY')setPage('reset-password');});
   return ()=>subscription.unsubscribe();
  },[]);
  useEffect(()=>{
@@ -95,6 +95,15 @@ function App(){
   if(!authEmail.trim()){notify('Saisis ton adresse e-mail avant de demander une réinitialisation.');return;}
   const {error}=await supabase.auth.resetPasswordForEmail(authEmail.trim(),{redirectTo:window.location.origin});
   notify(error?error.message:'Si cette adresse correspond à un compte, un e-mail de réinitialisation sera envoyé.');
+ }
+ async function updatePassword(e){
+  e.preventDefault();
+  if(newPassword.length<8){notify('Le nouveau mot de passe doit contenir au moins 8 caractères.');return;}
+  setBusy(true);
+  const {error}=await supabase.auth.updateUser({password:newPassword});
+  setBusy(false);
+  if(error){notify(error.message);return;}
+  setNewPassword('');notify('Mot de passe mis à jour.');go('dashboard');
  }
  async function saveProgress(){
   if(!user){notify('Connecte-toi pour enregistrer ta progression.');go('auth');return;}
