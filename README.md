@@ -1,64 +1,66 @@
 # HAIFY — Plateforme d’apprentissage
 
-HAIFY est une plateforme éducative conçue pour aider chacun à développer ses compétences et son autonomie.
+HAIFY est une plateforme éducative en français organisée en six parcours de six mois, au tarif prévu de 3 USD par mois et par domaine.
 
-## Fonctionnalités présentes dans le dépôt
+## Contenu pédagogique intégré
 
-- Interface responsive en français.
-- Six domaines de formation, avec un parcours prévu sur six mois.
-- Connexion et création de compte par e-mail et mot de passe avec Supabase Auth.
-- Profil membre créé automatiquement à l’inscription.
-- Demande d’inscription à un domaine enregistrée dans Supabase.
-- Espace membre affichant les demandes et leur statut.
-- Base de données initiale pour les domaines, les leçons, les inscriptions et la progression.
-- Politiques Row Level Security (RLS) pour isoler les données personnelles.
+- **96 leçons originales** : 16 leçons dans chacun des six domaines.
+- Chaque leçon comprend objectifs, cours, exemple expliqué, exercice, corrigé détaillé et question de vérification.
+- Six évaluations mensuelles par domaine (36 au total).
+- Un examen final de sept questions par domaine (6 au total).
+- Seuil de réussite des évaluations : 70/100.
+- Progression individuelle enregistrée dans Supabase.
 
-## Tarification
+Domaines : Informatique, Mathématiques, Entrepreneuriat, Langues (anglais débutant/intermédiaire), Sciences et Développement personnel.
 
-Le prix prévu est de **3 USD par mois et par domaine**. Le paiement en ligne n'est pas encore intégré : aucune somme n'est débitée et les demandes restent au statut `pending_payment`.
+## Tuteur IA HAIFY
+
+Le dépôt contient une Supabase Edge Function `haify-tutor` qui :
+- répond aux questions à partir du contenu de la leçon ouverte ;
+- explique les erreurs et donne des exemples ;
+- corrige les évaluations mensuelles et finales en se référant au contenu des cours ;
+- enregistre les notes des examens ;
+- limite l'usage à 30 demandes par apprenant et par jour ;
+- conserve la clé OpenAI côté serveur, jamais dans le navigateur.
+
+L'IA n'invente pas de contenu pédagogique volontairement : elle doit signaler les limites des références disponibles. Le certificat éventuel HAIFY est une attestation privée de suivi et non un diplôme officiel.
 
 ## Technologies
 
-- React 18
-- Vite 6
-- Supabase JS v2
+React 18, Vite 6, Supabase JS v2, Supabase Auth, Postgres/RLS, Supabase Edge Functions et OpenAI Responses API.
 
-## Configuration
+## Déploiement requis dans Supabase
 
-Le client Supabase est préconfiguré pour le projet HAIFY. Pour un autre environnement, définir les variables suivantes dans le fichier `.env` local ou dans les paramètres de l'hébergeur :
+Les fichiers ont été ajoutés au dépôt GitHub, mais les migrations et la fonction ne sont pas automatiquement déployées sur le projet Supabase.
 
-```env
-VITE_SUPABASE_URL=https://YOUR_PROJECT_ID.supabase.co
-VITE_SUPABASE_ANON_KEY=YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY
-```
+1. Exécuter le SQL de `supabase/migrations/202612120001_initial_haify_schema.sql` dans le [SQL Editor HAIFY](https://supabase.com/dashboard/project/epxsluzidikbarkccsop/sql/new).
+2. Exécuter ensuite `supabase/migrations/202612120002_learning_ai_assessments.sql`.
+3. Exécuter enfin `supabase/seed/202612120002_haify_curriculum.sql` pour insérer les 96 leçons et les 42 évaluations.
+4. Déployer le dossier `supabase/functions/haify-tutor` comme fonction Edge Supabase nommée `haify-tutor`.
+5. Définir les secrets côté Supabase : `OPENAI_API_KEY`, `OPENAI_MODEL` (facultatif, valeur par défaut `gpt-6.3-astra`) et `SUPABASE_SERVICE_ROLE_KEY`. Ne jamais placer ces valeurs dans le frontend, GitHub ou une variable `VITE_*`.
+6. Vérifier que les variables système `SUPABASE_URL` et `SUPABASE_ANON_KEY` sont disponibles pour la fonction.
+7. Activer le fournisseur Email dans Authentication → Providers et configurer l'URL du site dans Authentication → URL Configuration.
 
-La clé Publishable est destinée à être utilisée dans le navigateur. Ne jamais placer une clé `service_role` ou une clé `secret` dans le frontend, dans Git ou dans les variables `VITE_*`.
+L'API OpenAI utilise l'endpoint Responses API documenté ici : https://developers.openai.com/api/reference/resources/responses/methods/create
 
-## Initialiser la base de données Supabase
+La clé OpenAI doit être créée et gérée par le responsable adulte du projet, avec un budget et des limites d'utilisation appropriés. Ne pas envoyer la clé dans le chat ni la committer dans le dépôt.
 
-1. Ouvrir le [SQL Editor du projet HAIFY](https://supabase.com/dashboard/project/epxsluzidikbarkccsop/sql/new).
-2. Ouvrir le fichier `supabase/migrations/202612120001_initial_haify_schema.sql` dans ce dépôt.
-3. Copier tout son contenu dans une nouvelle requête SQL et cliquer sur **Run**.
-4. Dans Supabase, ouvrir Authentication → URL Configuration et définir l'URL du site déployé ainsi que les URL de redirection autorisées.
-5. Dans Authentication → Providers, vérifier que le fournisseur Email est activé.
+## Accès aux cours
 
-La migration crée les tables et leurs politiques RLS. Elle ne crée pas de contenu de cours : les leçons doivent être ajoutées avant de proposer un parcours pédagogique complet.
+Les leçons et évaluations sont protégées par Row Level Security et visibles uniquement par un compte connecté ayant une inscription au statut `active` dans le domaine concerné. Le paiement en ligne n'étant pas encore connecté, aucune inscription payante ne peut être activée automatiquement pour le moment.
 
-## Développement local
+## Vérification locale
 
 ```bash
 npm install
+npm run build
 npm run dev
 ```
 
-Production : `npm run build`.
+## Encore à finaliser avant ouverture commerciale
 
-## Éléments qui nécessitent encore une activation externe
-
-- Exécuter la migration SQL dans le projet Supabase.
-- Déployer le site et configurer les URL de redirection e-mail.
-- Ajouter et valider les contenus pédagogiques, exercices et examens.
-- Connecter un prestataire de paiement et mettre à jour les inscriptions uniquement après confirmation serveur du paiement.
-- Ajouter une interface d'administration sécurisée pour publier les leçons.
-
-Aucun paiement n'est collecté par la version actuelle.
+- Exécuter les deux migrations et le seed dans Supabase.
+- Déployer la fonction Edge et renseigner les secrets serveur.
+- Connecter le prestataire de paiement et n'activer les inscriptions qu'après confirmation serveur.
+- Tester les parcours avec un compte de test activé.
+- Compléter la politique de publication et les procédures de support.
