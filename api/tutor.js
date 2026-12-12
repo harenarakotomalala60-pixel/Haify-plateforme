@@ -12,10 +12,15 @@ export default async function handler(req, res) {
     return res.status(503).json({ error: 'Le tuteur IA n’est pas encore configuré.' });
   }
   const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-    auth: { persistSession: false, autoRefreshToken: false }
+    auth: { persistSession: false, autoRefreshToken: false },
+    global: { headers: { Authorization: 'Bearer ' + token } }
   });
   const { data: { user }, error } = await supabase.auth.getUser(token);
   if (error || !user) return res.status(401).json({ error: 'Session invalide.' });
+
+  const { data: quotaAllowed, error: quotaError } = await supabase.rpc('consume_haify_ai_quota', { max_requests: 30 });
+  if (quotaError) return res.status(503).json({ error: 'Le quota IA doit être configuré dans Supabase.' });
+  if (!quotaAllowed) return res.status(429).json({ error: 'Limite quotidienne de 30 demandes IA atteinte. Réessaie demain.' });
 
   const { question, domain, lesson } = req.body || {};
   if (typeof question !== 'string' || question.trim().length < 2 || question.length > 6000) {
