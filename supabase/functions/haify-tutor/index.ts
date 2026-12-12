@@ -77,6 +77,7 @@ Deno.serve(async (req) => {
       .eq("user_id", user.id).eq("domain_slug", assessment.domain_slug).eq("status", "active").maybeSingle();
     if (!enrollment) return json({ error: "Un abonnement actif est nécessaire pour passer cet examen." }, 403);
     const questionRows = Array.isArray(assessment.questions) ? assessment.questions : [];
+    if (answers.length !== questionRows.length) return json({ error: "Le nombre de réponses ne correspond pas aux questions de l'examen." }, 400);
     const titles = questionRows.map((q: any) => q.lesson_title).filter(Boolean);
     const { data: sourceLessons } = await admin.from("lessons").select("title,content_md")
       .eq("domain_slug", assessment.domain_slug).in("title", titles);
