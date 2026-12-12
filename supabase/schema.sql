@@ -120,7 +120,6 @@ create policy "exam submissions own or admin" on public.exam_submissions
 for select using (user_id = auth.uid() or public.is_haify_admin());
 
 drop policy if exists "exam submissions create own" on public.exam_submissions;
-drop policy if exists "exam submissions create own" on public.exam_submissions;
 -- Les résultats d'examen sont écrits uniquement par l'API serveur après correction IA.
 
 create index if not exists lesson_progress_user_domain_idx
