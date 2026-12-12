@@ -103,7 +103,7 @@ function App(){
   setBusy(true);
   try{
    const {data:{session}}=await supabase.auth.getSession();
-   const response=await fetch('/api/grade',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},body:JSON.stringify({kind:'lesson',domain:course.name,domainId:course.id,lessonNumber:lesson+1,title:course.topics[lesson],items:[{question:current.exercise,points:100,expected:current.correction,answer}]})});
+   const response=await fetch('/api/grade',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},body:JSON.stringify({kind:'lesson',domainId:course.id,lessonNumber:lesson+1,answer})});
    const result=await response.json();
    if(!response.ok)throw new Error(result.error||'Correction indisponible.');
    setStats(s=>({...s,progress:[...s.progress.filter(p=>!(p.domain_id===course.id&&p.lesson_number===lesson+1)),{domain_id:course.id,lesson_number:lesson+1,completed:true}],lessonResults:[{id:result.saved?.id,domain_id:course.id,lesson_number:lesson+1,score:result.score,feedback:result.feedback,created_at:result.saved?.created_at||new Date().toISOString()},...s.lessonResults]}));
@@ -133,7 +133,7 @@ function App(){
   try{
    const items=finalExam.questions.map((q,i)=>({question:q[0],points:q[1],expected:q[2],answer:examAnswers[i]||''}));
    const {data:{session}}=await supabase.auth.getSession();
-   const response=await fetch('/api/grade',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},body:JSON.stringify({kind:'exam',domain:course.name,domainId:course.id,title:finalExam.title,items})});
+   const response=await fetch('/api/grade',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},body:JSON.stringify({kind:'exam',domainId:course.id,answers:examAnswers})});
    const result=await response.json();if(!response.ok)throw new Error(result.error||'Correction indisponible.');
    const passed=Boolean(result.passed);
    setExamResult({...result,passed,id:result.saved?.id});
