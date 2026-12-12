@@ -21,7 +21,7 @@ function App(){
  const [examAnswers,setExamAnswers]=useState({}),[examResult,setExamResult]=useState(null),[adminData,setAdminData]=useState({profiles:[],lessons:[],exams:[],access:[]}),[adminBusy,setAdminBusy]=useState(false);
  const notify=(s)=>{setToast(s);window.setTimeout(()=>setToast(''),4200)};
  const go=(p)=>{setPage(p);setMenu(false);window.scrollTo({top:0,behavior:'smooth'});};
- const openCourse=(c)=>{setCourse(c);setLesson(0);setShowCorrection(false);setAnswer('');go('course');};
+ const openCourse=(c)=>{setCourse(c);setLesson(0);setShowCorrection(false);setAnswer('');setExamAnswers({});setExamResult(null);go('course');};
  const filtered=useMemo(()=>courses.filter(c=>(c.name+' '+c.desc).toLowerCase().includes(query.toLowerCase())),[query]);
  const current=getLesson(course.id,lesson);
  const finalExam=getExam(course.id);
