@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { BookOpen, GraduationCap, Menu, X, ArrowRight, CheckCircle2, Globe2, BrainCircuit, Clock3, Sparkles, LogOut, UserCircle2 } from 'lucide-react';
+import { BookOpen, GraduationCap, Menu, X, ArrowRight, CheckCircle2, Globe2, BrainCircuit, Clock3, Sparkles, LogOut, UserCircle2, Bot, Send, ChevronLeft, LockKeyhole } from 'lucide-react';
 import { supabase, isSupabaseConfigured } from './lib/supabase';
 
 const initialDomains = [
@@ -25,6 +25,7 @@ function App() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
+  const [currentDomain, setCurrentDomain] = useState(null);
 
   useEffect(() => {
     if (!supabase) return;
@@ -53,6 +54,7 @@ function App() {
   }, [user]);
 
   const go = (page) => { setActive(page); setMobileOpen(false); setSelected(null); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  const openCourse = (domain) => { setCurrentDomain(domain); setActive('Cours'); setSelected(null); setMobileOpen(false); window.scrollTo({top:0,behavior:'smooth'}); };
   const openAuth = (mode = 'login') => { setAuthMode(mode); setAuthOpen(true); setSelected(null); };
   const submitAuth = async (event) => {
     event.preventDefault();
@@ -148,16 +150,78 @@ function App() {
 
     {active === 'Formations' && <main className="page-main"><div className="page-intro"><div className="eyebrow">LES PARCOURS HAIFY</div><h1>Choisissez votre <em>domaine.</em></h1><p>Chaque parcours est conçu sur six mois. Les cours seront accessibles après publication et activation de l’inscription.</p></div><div className="domain-grid all-domains">{domains.map(d => <DomainCard key={d.slug} domain={d} onClick={() => setSelected(d)}/>)}</div><div className="pricing-note"><strong>3 $ / mois / domaine</strong><span>Le paiement en ligne n’est pas encore activé. Aucune somme ne sera prélevée sur ce site actuellement.</span></div></main>}
 
+    {active === 'Cours' && <main className="page-main course-page"><button className="text-btn" onClick={() => go('Formations')}><ChevronLeft size={16}/> Tous les domaines</button><div className="page-intro"><div className="eyebrow">PARCOURS HAIFY · 6 MOIS</div><h1>{currentDomain?.name}</h1><p>16 leçons, exercices corrigés, évaluations mensuelles et examen final.</p></div><CourseWorkspace domain={currentDomain} user={user} onNotice={setNotice} onLogin={() => openAuth('login')}/></main>}
     {active === 'À propos' && <main className="page-main about-page"><div className="eyebrow">NOTRE VISION</div><h1>Devenir <em>autonome</em> par le savoir.</h1><p className="about-lead">HAIFY est un projet éducatif qui veut rendre l’apprentissage plus accessible, plus clair et plus utile au quotidien.</p><div className="about-values"><div><BrainCircuit/><h3>Comprendre</h3><p>Construire des connaissances solides plutôt que mémoriser sans comprendre.</p></div><div><BookOpen/><h3>Pratiquer</h3><p>Apprendre en faisant, grâce aux exercices et aux mises en situation.</p></div><div><GraduationCap/><h3>Progresser</h3><p>Avancer étape par étape et mesurer les acquis à la fin du parcours.</p></div></div></main>}
 
     {active === 'Mon espace' && <main className="page-main account-page"><div className="page-intro"><div className="eyebrow">ESPACE PERSONNEL</div><h1>Bienvenue <em>{user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'sur HAIFY'}.</em></h1><p>{user?.email}</p></div><h2>Mes inscriptions</h2>{enrollments.length ? <div className="enrollment-list">{enrollments.map(item => { const domain = domains.find(d => d.slug === item.domain_slug); return <div className="enrollment-item" key={item.id || item.domain_slug}><strong>{domain?.name || item.domain_slug}</strong><span>{statusLabel(item.status)}</span></div>; })}</div> : <p className="empty-state">Vous n’avez pas encore demandé d’inscription. Explorez les domaines pour commencer.</p>}<button className="primary-btn" onClick={() => go('Formations')}>Explorer les domaines <ArrowRight size={17}/></button></main>}
 
     <footer className="footer"><div className="footer-brand"><span className="brand-mark">H</span><span>HAIFY<span className="brand-dot">.</span></span></div><p>Apprendre autrement. Construire demain.</p><div className="footer-meta"><span>© 2026 HAIFY</span><span><Globe2 size={14}/> Français</span><span><Clock3 size={14}/> Parcours de 6 mois</span></div></footer>
 
-    {selected && <div className="modal-backdrop" onClick={() => setSelected(null)}><div className="domain-modal" onClick={e => e.stopPropagation()}><button className="modal-close" onClick={() => setSelected(null)}><X/></button><div className={'domain-icon '+selected.color}>{selected.icon}</div><div className="eyebrow">{selected.category}</div><h2>{selected.name}</h2><p>{selected.description}</p><ul><li><CheckCircle2/> Parcours de 6 mois</li><li><CheckCircle2/> Cours et exercices publiés progressivement</li><li><CheckCircle2/> Suivi personnel des inscriptions</li></ul><div className="modal-price"><strong>3 $ <small>/ mois</small></strong><span>par domaine</span></div><button className="primary-btn full-btn" onClick={() => enroll(selected)}>Demander l’inscription <ArrowRight size={17}/></button><small className="demo-disclaimer">L’inscription reste en attente tant que le paiement n’est pas activé.</small></div></div>}
+    {selected && <div className="modal-backdrop" onClick={() => setSelected(null)}><div className="domain-modal" onClick={e => e.stopPropagation()}><button className="modal-close" onClick={() => setSelected(null)}><X/></button><div className={'domain-icon '+selected.color}>{selected.icon}</div><div className="eyebrow">{selected.category}</div><h2>{selected.name}</h2><p>{selected.description}</p><ul><li><CheckCircle2/> Parcours de 6 mois</li><li><CheckCircle2/> Cours et exercices publiés progressivement</li><li><CheckCircle2/> Suivi personnel des inscriptions</li></ul><div className="modal-price"><strong>3 $ <small>/ mois</small></strong><span>par domaine</span></div><button className="primary-btn full-btn" onClick={() => enroll(selected)}>Demander l’inscription <ArrowRight size={17}/></button><button className="text-btn auth-switch" onClick={() => openCourse(selected)}>Ouvrir le programme pédagogique</button><small className="demo-disclaimer">L’inscription reste en attente tant que le paiement n’est pas activé.</small></div></div>}
 
     {authOpen && <div className="modal-backdrop" onClick={() => !busy && setAuthOpen(false)}><div className="domain-modal auth-modal" onClick={e => e.stopPropagation()}><button className="modal-close" onClick={() => setAuthOpen(false)} disabled={busy}><X/></button><div className="eyebrow">ESPACE MEMBRE HAIFY</div><h2>{authMode === 'signup' ? 'Créer un compte' : 'Se connecter'}</h2><p>{authMode === 'signup' ? 'Créez votre compte pour enregistrer vos inscriptions.' : 'Retrouvez vos inscriptions et votre parcours.'}</p><form onSubmit={submitAuth} className="auth-form">{authMode === 'signup' && <label>Nom complet<input required value={fullName} onChange={e => setFullName(e.target.value)} autoComplete="name" /></label>}<label>Adresse e-mail<input type="email" required value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" /></label><label>Mot de passe<input type="password" required minLength={8} value={password} onChange={e => setPassword(e.target.value)} autoComplete={authMode === 'signup' ? 'new-password' : 'current-password'} /></label><button className="primary-btn full-btn" disabled={busy}>{busy ? 'Veuillez patienter…' : authMode === 'signup' ? 'Créer mon compte' : 'Connexion'}</button></form><button className="text-btn auth-switch" onClick={() => setAuthMode(authMode === 'signup' ? 'login' : 'signup')}>{authMode === 'signup' ? 'J’ai déjà un compte' : 'Créer un compte'}</button></div></div>}
   </div>;
+}
+
+
+function CourseWorkspace({domain,user,onNotice,onLogin}) {
+  const [lessons,setLessons]=useState([]);
+  const [assessments,setAssessments]=useState([]);
+  const [completed,setCompleted]=useState([]);
+  const [selected,setSelected]=useState(null);
+  const [messages,setMessages]=useState([]);
+  const [question,setQuestion]=useState('');
+  const [busy,setBusy]=useState(false);
+  const [exam,setExam]=useState(null);
+  const [answers,setAnswers]=useState([]);
+  const [grade,setGrade]=useState(null);
+  const [remaining,setRemaining]=useState(30);
+  useEffect(()=>{
+    if(!domain||!user||!supabase)return;
+    let cancelled=false;
+    (async()=>{
+      const [l,p,a]=await Promise.all([
+        supabase.from('lessons').select('id,title,summary,content_md,position').eq('domain_slug',domain.slug).eq('published',true).order('position'),
+        supabase.from('lesson_progress').select('lesson_id').eq('user_id',user.id),
+        supabase.from('assessments').select('id,title,kind,month_number,questions').eq('domain_slug',domain.slug).eq('published',true).order('month_number')
+      ]);
+      if(cancelled)return;
+      if(l.error)onNotice('Accès aux cours refusé : '+l.error.message+'. La migration SQL et une inscription active sont nécessaires.');
+      else setLessons(l.data||[]);
+      if(p.data)setCompleted(p.data.map(x=>x.lesson_id));
+      if(a.error)onNotice('Évaluations indisponibles : '+a.error.message);else setAssessments(a.data||[]);
+    })();
+    return()=>{cancelled=true;};
+  },[domain,user]);
+  const markDone=async()=>{
+    const {error}=await supabase.from('lesson_progress').upsert({user_id:user.id,lesson_id:selected.id},{onConflict:'user_id,lesson_id',ignoreDuplicates:true});
+    if(error)onNotice(error.message);else setCompleted(prev=>prev.includes(selected.id)?prev:[...prev,selected.id]);
+  };
+  const ask=async(e)=>{
+    e.preventDefault();if(!question.trim()||busy||!selected)return;
+    const q=question.trim();const prev=messages;
+    setMessages([...prev,{role:'user',content:q}]);setQuestion('');setBusy(true);
+    try{
+      const {data,error}=await supabase.functions.invoke('haify-tutor',{body:{action:'tutor',domain_slug:domain.slug,lesson_id:selected.id,message:q,history:prev.slice(-8)}});
+      if(error)throw error;if(data.error)throw new Error(data.error);
+      setMessages(x=>[...x,{role:'assistant',content:data.answer}]);if(typeof data.remaining==='number')setRemaining(data.remaining);
+    }catch(err){setMessages(x=>[...x,{role:'assistant',content:'Le tuteur est indisponible : '+err.message}]);}
+    finally{setBusy(false);}
+  };
+  const submitExam=async(e)=>{
+    e.preventDefault();if(answers.some(x=>!x.trim())){onNotice('Répondez à toutes les questions.');return;}
+    setBusy(true);
+    try{
+      const payload=answers.map((answer,i)=>({question:exam.questions[i].question,answer}));
+      const {data,error}=await supabase.functions.invoke('haify-tutor',{body:{action:'grade_assessment',assessment_id:exam.id,answers:payload}});
+      if(error)throw error;if(data.error)throw new Error(data.error);setGrade(data);if(typeof data.remaining==='number')setRemaining(data.remaining);
+    }catch(err){onNotice('Correction impossible : '+err.message);}
+    finally{setBusy(false);}
+  };
+  if(!user)return <div className="course-locked"><LockKeyhole/><h2>Connexion requise</h2><button className="primary-btn" onClick={onLogin}>Se connecter</button></div>;
+  if(!lessons.length)return <div className="course-locked"><LockKeyhole/><h2>Parcours verrouillé</h2><p>Les leçons sont réservées aux membres ayant une inscription active. Le paiement en ligne n’est pas encore activé ; aucune somme ne sera prélevée. L’administrateur doit activer l’inscription après vérification.</p></div>;
+  if(exam)return <section className="exam-panel"><button className="text-btn" onClick={()=>{setExam(null);setGrade(null);}}>Retour au parcours</button><h2>{exam.title}</h2>{!grade?<form className="exam-form" onSubmit={submitExam}>{exam.questions.map((q,i)=><label className="exam-question" key={i}><strong>{i+1}. {q.question}</strong><textarea required rows={3} value={answers[i]||''} onChange={e=>setAnswers(v=>v.map((x,j)=>i===j?e.target.value:x))} placeholder="Votre réponse…"/></label>)}<button className="primary-btn" disabled={busy}>{busy?'Correction…':'Soumettre à la correction IA'}</button></form>:<div className="exam-result"><h3>{Math.round(grade.score)} / 100 — {grade.passed?'Réussi':'À retravailler'}</h3><p>{grade.overall_feedback}</p>{(grade.corrections||[]).map((c,i)=><div className="exam-correction" key={i}><strong>{c.question}</strong><p>{c.feedback}</p><small>Réponse attendue : {c.expected_answer}</small></div>)}</div>}</section>;
+  return <div className="course-layout"><aside className="course-sidebar"><div className="course-progress"><strong>{completed.length} / {lessons.length}</strong><span>leçons terminées</span><div className="progress-line"><i style={{width:(completed.length/lessons.length*100)+'%'}}/></div></div>{[1,2,3,4,5,6].map(m=><div className="course-month" key={m}><h3>Mois {m}</h3>{lessons.filter(l=>l.position>=([1,4,7,10,13,15][m-1])&&l.position<=([3,6,9,12,14,16][m-1])).map(l=><button key={l.id} className={selected?.id===l.id?'lesson-nav selected':'lesson-nav'} onClick={()=>{setSelected(l);setMessages([]);}}><span>{completed.includes(l.id)?'✓':l.position+'.'}</span>{l.title}</button>)}</div>)}<div className="course-exams"><h3>Évaluations</h3>{assessments.map(a=><button key={a.id} onClick={()=>{setExam(a);setAnswers(a.questions.map(()=>''));setGrade(null);setSelected(null);}}>{a.kind==='final'?'Examen final':'Mois '+a.month_number}</button>)}</div></aside><section className="lesson-workspace">{!selected?<div className="lesson-empty"><BookOpen size={34}/><h2>Choisissez une leçon</h2><p>Votre cours et les exercices apparaîtront ici.</p></div>:<><div className="lesson-heading"><div className="eyebrow">LEÇON {selected.position} / 16</div><h2>{selected.title}</h2><p>{selected.summary}</p></div><article className="lesson-content">{selected.content_md.split('\n').map((line,i)=>line.startsWith('## ')?<h3 key={i}>{line.slice(3)}</h3>:line.startsWith('**')?<p key={i}><strong>{line.replaceAll('**','')}</strong></p>:line?<p key={i}>{line}</p>:null)}</article><button className="primary-btn" onClick={markDone} disabled={completed.includes(selected.id)}>{completed.includes(selected.id)?'Leçon terminée ✓':'Marquer comme terminée'}</button><section className="tutor-panel"><div className="tutor-title"><Bot/><div><h3>Tuteur IA HAIFY</h3><p>{remaining} demandes restantes aujourd’hui</p></div></div><div className="chat-history">{messages.length===0?<p>Demandez une autre explication ou de l’aide sur l’exercice.</p>:messages.map((m,i)=><div className={'chat-message '+m.role} key={i}><strong>{m.role==='assistant'?'HAIFY IA':'Vous'}</strong><p>{m.content}</p></div>)}{busy&&<p>Le tuteur prépare sa réponse…</p>}</div><form className="tutor-input" onSubmit={ask}><input value={question} onChange={e=>setQuestion(e.target.value)} maxLength={2000} placeholder="Posez une question…" disabled={busy}/><button className="primary-btn" disabled={busy||!question.trim()}><Send size={16}/></button></form></section></>}</section></div>;
 }
 
 function DomainCard({ domain, onClick }) {
