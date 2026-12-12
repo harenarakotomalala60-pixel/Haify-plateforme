@@ -68,8 +68,8 @@ using (user_id = auth.uid()) with check (user_id = auth.uid());
 
 create policy "submissions own or admin" on public.lesson_submissions for select
 using (user_id = auth.uid() or public.is_haify_admin());
-create policy "submissions create own" on public.lesson_submissions for insert
-with check (user_id = auth.uid());
+drop policy if exists "submissions create own" on public.lesson_submissions;
+-- Les notes d'exercices sont écrites uniquement par l'API serveur après correction IA.
 
 create policy "access own or admin" on public.domain_access for select
 using (user_id = auth.uid() or public.is_haify_admin());
@@ -118,8 +118,8 @@ create policy "exam submissions own or admin" on public.exam_submissions
 for select using (user_id = auth.uid() or public.is_haify_admin());
 
 drop policy if exists "exam submissions create own" on public.exam_submissions;
-create policy "exam submissions create own" on public.exam_submissions
-for insert with check (user_id = auth.uid());
+drop policy if exists "exam submissions create own" on public.exam_submissions;
+-- Les résultats d'examen sont écrits uniquement par l'API serveur après correction IA.
 
 create index if not exists lesson_progress_user_domain_idx
   on public.lesson_progress(user_id, domain_id);
