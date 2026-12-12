@@ -1,35 +1,68 @@
-# HAIFY — Prototype pédagogique
+# HAIFY — prototype pédagogique et fonctionnel
 
-Branche de revue : `prototype/haify-complet`. La branche `main` reste inchangée. Aucune publication publique ni aucun paiement réel n'est activé.
+Branche de revue : `prototype/haify-complet`. La branche `main` reste inchangée. Le site n'est pas publié et aucun paiement réel n'est activé.
 
-## Programme pédagogique rédigé
-- 6 domaines : informatique, mathématiques, entrepreneuriat, langues (anglais), sciences et développement personnel.
-- 16 leçons par domaine, soit 96 leçons.
-- Chaque leçon comprend objectifs, support de cours, exemple expliqué, exercice et corrigé indicatif.
-- Un examen final par domaine, avec 7 questions, barème total de 100 points et corrigés/critères attendus.
-- Les contenus sont accessibles depuis les pages de leçons et d'évaluation de l'interface.
+## Fonctionnalités présentes dans le prototype
+- 6 domaines, 16 leçons chacun : 96 leçons.
+- Chaque leçon contient objectifs, support, exemple, exercice et corrigé indicatif.
+- 6 examens finaux, barème sur 100 et critères de correction.
+- Authentification Supabase : inscription, connexion, déconnexion et réinitialisation du mot de passe.
+- Profil apprenant créé automatiquement après inscription.
+- Progression par leçon et historique des exercices enregistrés dans Supabase.
+- Tuteur IA et correction IA des exercices et examens via des fonctions serveur.
+- Notes d'examen enregistrées côté serveur ; seuil indicatif de réussite : 70/100.
+- Attestation numérique HAIFY en cas de réussite. Elle ne constitue pas un diplôme officiel.
+- Espace apprenant avec progression, résultats et accès aux domaines.
+- Tableau d'administration avec apprenants, résultats et activation/suspension manuelle des accès.
+- Quota IA commun de 30 requêtes par compte et par jour, appliqué par Supabase.
+- Politiques Row Level Security pour limiter l'accès aux données de chaque apprenant.
 
-Les contenus constituent une première version pédagogique complète à relire et à faire valider par des enseignants compétents avant usage certifiant. Les examens de langues comprennent aussi des activités orales/écoute qui nécessitent un support audio ou une évaluation humaine pour être notées correctement.
+## Configuration obligatoire
 
-## Fondation technique
-- Schéma Supabase initial : profils, progression, soumissions et accès aux domaines.
-- Politiques Row Level Security.
-- Exemple de fonction serveur pour le tuteur IA, avec authentification Supabase.
-- Variables d'environnement documentées dans `.env.example`.
+### 1. Supabase
+1. Créer un projet Supabase.
+2. Pour un projet neuf, exécuter une fois `supabase/schema.sql` dans SQL Editor.
+3. Si l'ancien schéma HAIFY a déjà été appliqué, exécuter `supabase/migrations/202612120001_learning_admin_ai.sql` après celui-ci.
+4. Dans Authentication > URL Configuration, définir l'URL du site et les URL de redirection de développement/production.
+5. Régler la confirmation d'e-mail selon la politique de lancement souhaitée.
 
-## À terminer avant une ouverture réelle
-- Relier les formulaires d'inscription/connexion et la progression à Supabase.
-- Configurer et tester le tuteur IA, les quotas et les coûts.
-- Construire une administration opérationnelle.
-- Tester l'ensemble (build, tests fonctionnels, sécurité, mobile et accessibilité).
-- Préparer confidentialité, conditions d'utilisation, gestion des comptes et règles adaptées aux apprenants mineurs.
+### 2. Variables d'environnement
+Variables navigateur : `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`.
+Variables serveur uniquement : `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `OPENAI_API_KEY`.
 
-## Paiements
-Aucun prestataire de paiement n'est intégré. Aucun paiement ni prélèvement n'est possible dans ce prototype.
+Ne jamais placer une clé privée ou service-role dans une variable `VITE_*`, dans GitHub ou dans le navigateur.
 
-## Lancer localement
+### 3. Administrateur HAIFY
+1. Créer d'abord un compte normal depuis l'inscription HAIFY.
+2. Dans Supabase Authentication > Users, récupérer l'UUID du compte propriétaire.
+3. Exécuter dans SQL Editor, en remplaçant l'UUID :
+```sql
+update public.profiles
+set role = 'admin'
+where id = 'UUID_DU_COMPTE_ADMIN';
+``
+Ne promouvoir que le compte du responsable autorisé. L'inscription publique ne permet jamais de choisir le rôle administrateur.
+
+### 4. Hébergement
+Déployer sur Vercel ou un hébergeur compatible avec Vite et les fonctions Node serverless du dossier `api/`. Configurer les variables d'environnement et les URL de redirection Supabase. Lancer `npm install` puis `npm run build`.
+
+## Fonctionnement de la correction IA
+Les routes `/api/tutor` et `/api/grade` vérifient le jeton Supabase côté serveur avant d'appeler OpenAI. La clé OpenAI reste côté serveur. Le quota est de 30 appels IA par utilisateur et par jour. Les notes sont calculées et enregistrées par le serveur, pas par le navigateur.
+
+Les corrections IA sont des appréciations pédagogiques automatisées : elles doivent être testées sur des réponses variées et relues avant de servir à une certification formelle.
+
+## À valider avant ouverture publique
+- Renseigner les variables Supabase/OpenAI et appliquer le schéma ou la migration.
+- Promouvoir le compte administrateur propriétaire.
+- Tester inscription, e-mails, connexion, récupération du mot de passe et déconnexion.
+- Tester progression, exercices, examens et droits administrateur avec plusieurs comptes.
+- Vérifier coûts OpenAI, quotas, sauvegardes, suppression/export des données et sécurité.
+- Faire relire les contenus pédagogiques et les critères de correction.
+- Préparer politique de confidentialité, conditions d'utilisation et procédure de support, avec des règles adaptées aux apprenants mineurs.
+- Choisir et intégrer ultérieurement un prestataire de paiement. Papi n'est pas intégré et aucun paiement ne peut être effectué.
+
+## Démarrage local
 ```bash
 npm install
 npm run dev
 ``
-Voir `DEPLOIEMENT.md` pour les étapes de configuration. Ne jamais exposer de clé privée dans le navigateur.
