@@ -67,3 +67,10 @@ create index if not exists domain_access_user_status_idx on public.domain_access
 -- Empêcher les clients apprenants d'insérer eux-mêmes des notes ou résultats.
 drop policy if exists "submissions create own" on public.lesson_submissions;
 drop policy if exists "exam submissions create own" on public.exam_submissions;
+
+
+-- Détail de la correction IA, conservé avec chaque tentative.
+alter table public.lesson_submissions
+  add column if not exists details jsonb not null default '[]'::jsonb;
+alter table public.exam_submissions
+  add column if not exists details jsonb not null default '[]'::jsonb;
