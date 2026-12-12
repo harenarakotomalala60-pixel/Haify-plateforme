@@ -143,7 +143,10 @@ Deno.serve(async (req) => {
       user_id: user.id, assessment_id: assessmentId, answers: body.answers,
       score, passed: score >= 70,
     });
-    if (saveError) console.error("Assessment save error", saveError.message);
+    if (saveError) {
+      console.error("Assessment save error", saveError.message);
+      return json({ error: "La note a été calculée, mais son enregistrement a échoué. Contactez le support HAIFY avant de quitter cette page." }, 503);
+    }
     return json({ score, passed: score >= 70, overall_feedback: String(grade.overall_feedback || ""), corrections: grade.corrections || [], remaining: 30 - count });
   }
 
