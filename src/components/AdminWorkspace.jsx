@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
+import './AdminWorkspace.css';
 import { RefreshCw, ShieldCheck, Users } from 'lucide-react';
 
 const labels = {
