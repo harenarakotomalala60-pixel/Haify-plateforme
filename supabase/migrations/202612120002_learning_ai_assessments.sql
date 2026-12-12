@@ -56,10 +56,13 @@ end; $$;
 alter table public.assessments enable row level security;
 alter table public.assessment_attempts enable row level security;
 alter table public.ai_daily_usage enable row level security;
+drop policy if exists "Enrolled learners can read assessments" on public.assessments;
 create policy "Enrolled learners can read assessments" on public.assessments
 for select to authenticated using (published and public.has_active_enrollment(domain_slug));
+drop policy if exists "Learners can read own assessment attempts" on public.assessment_attempts;
 create policy "Learners can read own assessment attempts" on public.assessment_attempts
 for select to authenticated using (auth.uid()=user_id);
+drop policy if exists "Learners can submit own assessment attempts" on public.assessment_attempts;
 create policy "Learners can submit own assessment attempts" on public.assessment_attempts
 for insert to authenticated with check (auth.uid()=user_id and exists(select 1 from public.assessments a where a.id=assessment_id and public.has_active_enrollment(a.domain_slug)));
 -- Usage table and RPC are only for trusted server-side service-role calls.
