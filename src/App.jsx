@@ -47,7 +47,13 @@ function App(){
    ]);
    if(!live)return;
    if(p.error) notify('Impossible de charger le profil : '+p.error.message);
-   setProfile(p.data||null);
+   if (p.data) setProfile(p.data);
+   else {
+    const {data:createdProfile}=await supabase.from('profiles').upsert({
+     id:user.id, full_name:user.user_metadata?.full_name||'', role:'learner'
+    }).select('*').single();
+    setProfile(createdProfile||null);
+   }
    setStats({progress:pr.data||[],lessonResults:ls.data||[],examResults:ex.data||[],access:ac.data||[]});
   }
   load();
