@@ -30,7 +30,7 @@ Branche de revue : `prototype/haify-complet`. La branche `main` reste inchangée
 Variables navigateur : `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`.
 Variables serveur uniquement : `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `OPENAI_API_KEY`.
 
-Ne jamais placer une clé privée ou service-role dans une variable `VITE_*`, dans GitHub ou dans le navigateur.
+Ne jamais placer une clé privée ou service-role dans une variable `VITE_*`, dans GitHub ou dans le navigateur. La clé service-role est uniquement utilisée par l'API de correction côté serveur pour empêcher la falsification des notes.
 
 ### 3. Administrateur HAIFY
 1. Créer d'abord un compte normal depuis l'inscription HAIFY.
