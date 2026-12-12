@@ -12,8 +12,8 @@
 
 ## Variables
 Navigateur : `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`.
-Serveur : `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `OPENAI_API_KEY`.
-Les clés serveur ne doivent jamais être préfixées par `VITE_`. Ne pas publier de clé service-role.
+Serveur : `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `OPENAI_API_KEY`.
+Les clés serveur ne doivent jamais être préfixées par `VITE_`. La clé `SUPABASE_SERVICE_ROLE_KEY` est utilisée uniquement dans l'API de correction pour enregistrer les notes côté serveur ; ne jamais la publier, la committer ou la placer dans une variable `VITE_*`.
 
 ## Activer l'administrateur
 Créer un compte apprenant, récupérer son UUID dans Supabase Authentication > Users, puis exécuter :
