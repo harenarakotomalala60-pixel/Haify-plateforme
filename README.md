@@ -31,16 +31,14 @@ React 18, Vite 6, Supabase JS v2, Supabase Auth, Postgres/RLS, Supabase Edge Fun
 
 ## Déploiement requis dans Supabase
 
-Les fichiers ont été ajoutés au dépôt GitHub, mais les migrations et la fonction ne sont pas automatiquement déployées sur le projet Supabase.
+Les fichiers sont dans GitHub, mais le schéma et la fonction Edge doivent être déployés dans Supabase. Pour réduire les manipulations SQL, un seul script regroupe le schéma, les règles de sécurité, les évaluations, l'espace administrateur et les 96 leçons avec leurs 42 évaluations.
 
-1. Exécuter le SQL de `supabase/migrations/202612120001_initial_haify_schema.sql` dans le [SQL Editor HAIFY](https://supabase.com/dashboard/project/epxsluzidikbarkccsop/sql/new).
-2. Exécuter ensuite `supabase/migrations/202612120002_learning_ai_assessments.sql`.
-3. Exécuter `supabase/migrations/202612120003_admin_manual_access.sql` pour activer l'espace administrateur et la gestion manuelle des inscriptions.
-4. Exécuter enfin `supabase/seed/202612120002_haify_curriculum.sql` pour insérer les 96 leçons et les 42 évaluations.
-5. Déployer le dossier `supabase/functions/haify-tutor` comme fonction Edge Supabase nommée `haify-tutor`.
-6. Définir les secrets côté Supabase : `OPENAI_API_KEY`, `OPENAI_MODEL` (facultatif, valeur par défaut `gpt-6.3-astra`) et `SUPABASE_SERVICE_ROLE_KEY`. Ne jamais placer ces valeurs dans le frontend, GitHub ou une variable `VITE_*`.
-7. Vérifier que les variables système `SUPABASE_URL` et `SUPABASE_ANON_KEY` sont disponibles pour la fonction.
-8. Activer le fournisseur Email dans Authentication → Providers et configurer l'URL du site dans Authentication → URL Configuration.
+1. Ouvrir le [SQL Editor HAIFY](https://supabase.com/dashboard/project/epxsluzidikbarkccsop/sql/new).
+2. Ouvrir le fichier `supabase/install_haify.sql` dans GitHub, copier tout son contenu, le coller dans SQL Editor et exécuter une seule fois.
+3. Déployer le dossier `supabase/functions/haify-tutor` comme fonction Edge Supabase nommée `haify-tutor`.
+4. Définir les secrets côté Supabase : `OPENAI_API_KEY`, `OPENAI_MODEL` (facultatif, valeur par défaut `gpt-6.3-astra`) et `SUPABASE_SERVICE_ROLE_KEY`. Ne jamais placer ces valeurs dans le frontend, GitHub ou une variable `VITE_*`.
+5. Vérifier que les variables système `SUPABASE_URL` et `SUPABASE_ANON_KEY` sont disponibles pour la fonction.
+6. Activer le fournisseur Email dans Authentication → Providers et configurer l'URL du site dans Authentication → URL Configuration.
 
 L'API OpenAI utilise l'endpoint Responses API documenté ici : https://developers.openai.com/api/reference/resources/responses/methods/create
 
