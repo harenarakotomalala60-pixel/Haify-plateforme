@@ -8,7 +8,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "check:curriculum": "node scripts/validate-curriculum.mjs",
-    "cap:sync": "cap sync android"
+    "cap:sync": "cap sync android",
+    "android:open": "cap open android"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",
