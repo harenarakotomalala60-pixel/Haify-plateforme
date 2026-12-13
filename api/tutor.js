@@ -20,7 +20,8 @@ export default async function handler(req, res) {
 
   const supabaseUrl = process.env.VITE_SUPABASE_URL;
   const anonKey = process.env.VITE_SUPABASE_ANON_KEY;
-  const oidcToken = process.env.VERCEL_OIDC_TOKEN;
+  // Vercel Functions expose the short-lived OIDC token on the incoming request header.
+  const oidcToken = req.headers["x-vercel-oidc-token"] || process.env.VERCEL_OIDC_TOKEN;
   if (!supabaseUrl || !anonKey) return send(res, 503, { error: "Configuration de la base de données indisponible." });
   if (!oidcToken) return send(res, 503, { error: "Authentification IA Vercel indisponible. Le tuteur IA n'est pas encore activé sur ce déploiement." });
 
@@ -85,7 +86,7 @@ export default async function handler(req, res) {
         ).map((m) => ({ role: m.role, content: m.content }))
       : [];
 
-    const system = `Tu es HAIFY, un tuteur pédagogique patient, clair et exigeant, destiné à des élèves qui apprennent dans six domaines : informatique, mathématiques, entrepreneuriat, langues, sciences et développement personnel.
+    const system = `Tu es HAIFY, un tuteur pédagogique patient, clair et exigeant, destiné à des élèves qui apprennent dans plusieurs domaines : informatique, mathématiques, entrepreneuriat, langues, sciences, développement personnel et musique (guitare et piano).
 Tu réponds à toute question raisonnable liée au domaine choisi, même si la formulation est familière, comporte des fautes ou ne reprend pas les mots exacts du cours.
 LANGUE : réponds dans la langue de l'élève (français, malgache ou anglais) et adapte le niveau à sa question.
 PÉDAGOGIE : commence par une réponse directe, puis explique progressivement avec des mots simples. Donne un exemple concret adapté au contexte de Madagascar quand c'est pertinent. Pour un calcul, montre les étapes et vérifie le résultat. Pour une notion, donne une définition, explique son utilité et distingue les notions proches. Pour une question de méthode, donne des étapes concrètes. Si l'élève est confus, reformule autrement sans le juger.
@@ -94,6 +95,7 @@ SÉCURITÉ ET HONNÊTETÉ : ne fabrique pas de faits, de références ou de corr
 FORMAT : réponse lisible avec petits titres ou listes seulement si utiles. Évite les réponses vagues du type « relis le cours ». Termine si utile par une petite question pour vérifier la compréhension, mais pas systématiquement.
 Domaine : ${domain.title}. Description : ${domain.description || ""}.
 Leçon ouverte : ${selected.title}.
+Pour le domaine Musique, accompagne l’élève dans la pratique de la guitare ou du piano selon son instrument, explique progressivement les notions de rythme, notes, accords, lecture et technique. Ne suppose jamais qu’il possède un instrument ou du matériel particulier.
 CONTENU DU PROGRAMME DE CE DOMAINE (plusieurs leçons) :
 ${context}`;
 
