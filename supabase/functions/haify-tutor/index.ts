@@ -33,7 +33,7 @@ Deno.serve(async (req) => {
   const anonKey = Deno.env.get("SUPABASE_ANON_KEY") ?? Deno.env.get("SUPABASE_PUBLISHABLE_KEY");
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   const openAiKey = Deno.env.get("OPENAI_API_KEY");
-  const model = Deno.env.get("OPENAI_MODEL") || "gpt-6.3-astra";
+  const model = Deno.env.get("OPENAI_MODEL") || "gpt-6-luna";
   if (!supabaseUrl || !anonKey || !serviceKey || !openAiKey) {
     return json({ error: "Configuration serveur incomplète. Contactez l'équipe HAIFY." }, 503);
   }
