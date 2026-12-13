@@ -54,11 +54,11 @@ select id from auth.users where email = 'TON-EMAIL@EXEMPLE.COM'
 on conflict (user_id) do nothing;
 ```
 
-Reconnecte-toi : le menu Administration permet alors de consulter les demandes et d'activer manuellement les accès. Cette activation sert aux tests et à la gestion interne ; aucun paiement n'est traité.
+Reconnecte-toi : le menu Administration permet alors de consulter les inscriptions et de gérer les accès. En production, l'accès payant est activé automatiquement uniquement après réception d'une notification Papi authentifiée.
 
 ## Accès aux cours
 
-Les leçons et évaluations sont protégées par Row Level Security et visibles uniquement par un compte connecté ayant une inscription au statut `active` dans le domaine concerné. Le paiement en ligne n'étant pas encore connecté, aucune inscription payante ne peut être activée automatiquement pour le moment.
+Les leçons et évaluations sont protégées par Row Level Security et visibles uniquement par un compte connecté ayant une inscription au statut `active` dans le domaine concerné. Le backend Papi prend en charge MVola et Airtel Money, convertit les 3 USD en MGA au taux de change courant et active l'inscription après validation cryptographique de la notification de paiement.
 
 ## Vérification locale
 
@@ -70,8 +70,10 @@ npm run dev
 
 ## État et étapes avant ouverture commerciale
 
-- Exécuter les trois migrations et le seed dans Supabase.
-- Déployer la fonction Edge et renseigner les secrets serveur.
-- Configurer les secrets Papi (`PAPI_API_KEY`, `PAPI_WEBHOOK_SECRET`), activer MVola et Airtel Money dans la boutique Papi, puis effectuer les tests Sandbox avant toute mise en production.
-- Tester les parcours avec un compte de test activé.
-- Compléter la politique de publication et les procédures de support.
+- La base Supabase contient actuellement 6 domaines, 96 leçons et 42 évaluations ; les fonctions `haify-tutor` et `haify-payment` sont déployées.
+- Créer l'application HAIFY dans Papi, activer MVola et Airtel Money en mode Sandbox, puis enregistrer `PAPI_API_KEY` et `PAPI_WEBHOOK_SECRET` dans Supabase → Edge Functions → Secrets. Ne jamais transmettre ces valeurs dans le chat ou les placer dans GitHub.
+- Vérifier `OPENAI_API_KEY` et définir `OPENAI_MODEL=gpt-6-luna` dans les secrets Supabase.
+- Créer le compte propriétaire HAIFY, puis ajouter son UUID à `public.admin_users` via SQL Editor.
+- Connecter l'hébergement Vercel, configurer les variables `VITE_SUPABASE_URL` et `VITE_SUPABASE_ANON_KEY`, puis publier le site.
+- Configurer les URL de redirection Supabase Auth avec le domaine public final.
+- Tester l'inscription, les 6 domaines, les leçons, les évaluations, le tuteur IA et les paiements Sandbox MVola/Airtel Money avant toute mise en production.
