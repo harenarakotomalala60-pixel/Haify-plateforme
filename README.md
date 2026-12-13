@@ -36,7 +36,7 @@ Les fichiers sont dans GitHub, mais le schéma et la fonction Edge doivent être
 1. Ouvrir le [SQL Editor HAIFY](https://supabase.com/dashboard/project/epxsluzidikbarkccsop/sql/new).
 2. Ouvrir le fichier `supabase/install_haify.sql` dans GitHub, copier tout son contenu, le coller dans SQL Editor et exécuter une seule fois.
 3. Déployer le dossier `supabase/functions/haify-tutor` comme fonction Edge Supabase nommée `haify-tutor`.
-4. Définir les secrets côté Supabase : `OPENAI_API_KEY`, `OPENAI_MODEL` (facultatif, valeur par défaut `gpt-6.3-astra`) et `SUPABASE_SERVICE_ROLE_KEY`. Ne jamais placer ces valeurs dans le frontend, GitHub ou une variable `VITE_*`.
+4. Définir les secrets côté Supabase : `OPENAI_API_KEY`, `OPENAI_MODEL` (facultatif, valeur par défaut `gpt-6-luna`, plus économique pour le tutorat régulier) et `SUPABASE_SERVICE_ROLE_KEY`. Ne jamais placer ces valeurs dans le frontend, GitHub ou une variable `VITE_*`.
 5. Vérifier que les variables système `SUPABASE_URL` et `SUPABASE_ANON_KEY` sont disponibles pour la fonction.
 6. Activer le fournisseur Email dans Authentication → Providers et configurer l'URL du site dans Authentication → URL Configuration.
 
@@ -68,10 +68,10 @@ npm run build
 npm run dev
 ```
 
-## Encore à finaliser avant ouverture commerciale
+## État et étapes avant ouverture commerciale
 
 - Exécuter les trois migrations et le seed dans Supabase.
 - Déployer la fonction Edge et renseigner les secrets serveur.
-- Connecter le prestataire de paiement plus tard ; le paiement reste désactivé.
+- Configurer les secrets Papi (`PAPI_API_KEY`, `PAPI_WEBHOOK_SECRET`), activer MVola et Airtel Money dans la boutique Papi, puis effectuer les tests Sandbox avant toute mise en production.
 - Tester les parcours avec un compte de test activé.
 - Compléter la politique de publication et les procédures de support.
