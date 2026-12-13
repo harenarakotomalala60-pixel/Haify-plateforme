@@ -92,6 +92,7 @@ export default function AdminWorkspace({ onNotice }) {
   };
   const activeEnrollments = rows.filter(row=>row.status==='active').length;
   const averageProgress = progress.length ? Math.round(progress.reduce((sum,row)=>sum+(Number(row.total_lessons)?Number(row.completed_lessons)/Number(row.total_lessons):0),0)/progress.length*100) : 0;
+  const inactiveProgress = progress.filter(row=>row.last_activity && Date.now()-new Date(row.last_activity).getTime()>14*24*60*60*1000).length;
   const sendMessage = async event => {
     event.preventDefault();
     if (!title.trim() || !body.trim()) { onNotice('Ajoutez un titre et un message.'); return; }
@@ -130,7 +131,8 @@ export default function AdminWorkspace({ onNotice }) {
         <article><small>ACCÈS ACTIFS</small><strong>{activeEnrollments}</strong><span>Parcours actuellement actifs</span></article>
         <article><small>PARCOURS SUIVIS</small><strong>{progress.length}</strong><span>Élèves et domaines présents dans le suivi</span></article>
         <article><small>PROGRESSION MOYENNE</small><strong>{averageProgress}%</strong><span>Moyenne des lignes de progression disponibles</span></article>
-        <article><small>SIGNALements OUVERTS</small><strong>{reports.filter(r=>r.status==='open').length}</strong><span>À examiner par l’administration</span></article>
+        <article><small>PARCOURS INACTIFS (+14 JOURS)</small><strong>{inactiveProgress}</strong><span>Dernière activité connue il y a plus de 14 jours</span></article>
+        <article><small>SIGNALEMENTS OUVERTS</small><strong>{reports.filter(r=>r.status==='open').length}</strong><span>À examiner par l’administration</span></article>
       </div>
       <div className="admin-panel-heading"><div><Activity size={19}/><strong>Rapport d’activité</strong></div><button className="secondary-tool-btn" onClick={exportCsv}><TrendingUp size={15}/> Exporter le suivi CSV</button></div>
       <p className="admin-help">Les indicateurs sont calculés à partir des inscriptions et progressions effectivement renvoyées par Supabase. Ils ne représentent pas des visiteurs uniques ni des revenus encaissés.</p>
