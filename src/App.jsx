@@ -330,6 +330,7 @@ function CourseWorkspace({domain,user,isAdmin=false,onNotice,onLogin}) {
   const [grade,setGrade]=useState(null);
   const [remaining,setRemaining]=useState(30);
   const [exerciseCompleted,setExerciseCompleted]=useState(false);
+  const lessonParts=splitLessonContent(selected?.content_md || '');
   useEffect(()=>{
     if(!domain||!user||!supabase)return;
     let cancelled=false;
