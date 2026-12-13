@@ -143,3 +143,53 @@
 .report-message-btn{display:inline-flex;align-items:center;gap:5px;border:0;background:transparent;color:#98724c;font-size:10px;padding:4px 0}
 @media(max-width:850px){.studio-layout,.resource-layout{grid-template-columns:1fr}.studio-menu{grid-template-columns:repeat(2,minmax(0,1fr))}.resource-list{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.studio-menu,.resource-list{grid-template-columns:1fr}.admin-metric-grid{grid-template-columns:1fr}.student-progress{padding:15px}.student-progress-head{align-items:flex-start;flex-direction:column}}
+
+/* HAIFY weekly challenges and moderated peer mentoring */
+.student-programs{margin:34px 0;padding:clamp(18px,3vw,28px);background:#f6f8f3;border:1px solid #e1e8dd;border-radius:9px}
+.program-heading{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:20px}
+.program-heading h2{font:500 25px 'Playfair Display';color:#294536;margin:6px 0}
+.program-heading p{font-size:12px;color:#78857b;margin:0;line-height:1.6}
+.program-tabs{display:flex;gap:8px;flex-wrap:wrap;border-bottom:1px solid #e1e8dd;padding-bottom:13px;margin-bottom:18px}
+.program-tabs button{display:inline-flex;align-items:center;gap:7px;padding:10px 13px;border:1px solid #dfe7dc;background:#fffefa;border-radius:6px;color:#526158;font-size:11px}
+.program-tabs button.active{background:#e8f0e5;border-color:#b9cdb5;color:#294536;font-weight:700}
+.program-content{display:grid;gap:16px}
+.program-form,.program-review-card,.challenge-card,.mentor-card,.mentor-request-card,.mentor-chat{background:#fffefa;border:1px solid #e3e9e0;border-radius:8px;padding:18px;display:grid;gap:12px}
+.program-form h3,.program-admin-list h3,.program-subheading,.mentor-chat h3{font:500 19px 'Playfair Display';color:#34513c;margin:0}
+.program-form p{font-size:11px;line-height:1.6;color:#7b887e;margin:0}
+.program-form label,.program-review-card label,.mentor-card label{display:grid;gap:6px;color:#59685d;font-size:11px;font-weight:600}
+.program-form input,.program-form textarea,.program-form select,.program-review-card input,.program-review-card textarea,.mentor-card input,.mentor-card textarea,.mentor-chat textarea,.program-review-card select{width:100%;padding:10px 11px;border:1px solid #dce5d9;border-radius:5px;background:#fff;color:#2e4034;font:12px 'DM Sans'}
+.program-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.challenge-card h3{font:500 21px 'Playfair Display';color:#294536;margin:0}
+.challenge-card>p,.mentor-card>p,.mentor-request-card>p,.program-review-card>p{font-size:12px;line-height:1.75;color:#66746a;margin:0;white-space:pre-line;overflow-wrap:anywhere}
+.challenge-meta{display:flex;gap:8px;flex-wrap:wrap}
+.challenge-meta span{display:inline-flex;align-items:center;gap:5px;padding:5px 8px;border-radius:4px;background:#edf3e9;color:#536b54;font-size:10px}
+.challenge-instructions{padding:13px;background:#f5f7f2;border-radius:5px;color:#536257;font-size:12px;line-height:1.8;white-space:pre-line}
+.challenge-submit{display:grid;gap:10px}
+.challenge-submit label{display:grid;gap:7px;color:#526158;font-size:11px;font-weight:600}
+.challenge-submit textarea{width:100%;padding:11px;border:1px solid #dce5d9;border-radius:5px;font:12px 'DM Sans'}
+.submission-status{padding:12px;background:#edf4e9;border-radius:6px;color:#456349;font-size:12px}
+.submission-status svg{vertical-align:middle;margin-right:6px}
+.submission-status p{margin:8px 0 0;white-space:pre-line;line-height:1.6}
+.challenge-admin-count{font-size:11px;color:#77847a}
+.program-admin-list{display:grid;gap:12px}
+.program-review-card>div{display:grid;gap:4px}
+.program-review-card strong{font-size:12px;color:#35513e}
+.program-review-card small,.mentor-request-card small,.mentor-card small{font-size:10px;color:#849087}
+.program-review-card>p{padding:10px;background:#f6f8f4;border-radius:5px}
+.program-review-card label{margin-top:4px}
+.program-button-row{display:flex;gap:8px;flex-wrap:wrap}
+.mentor-safety-note{display:flex;gap:10px;align-items:flex-start;padding:13px;background:#f1f4eb;border:1px solid #e1e8d9;border-radius:6px;color:#586c57;font-size:11px;line-height:1.65}
+.mentor-safety-note svg{flex:0 0 auto}
+.mentor-card>div{display:grid;gap:4px}
+.mentor-card strong{font-size:14px;color:#34513c}
+.mentor-card .primary-btn{justify-self:start}
+.mentor-request-card>div{display:grid;gap:5px}
+.mentor-request-card strong{font-size:13px;color:#34513c}
+.mentor-chat{gap:12px}
+.mentor-chat-messages{display:grid;gap:8px;max-height:320px;overflow:auto}
+.mentor-chat-messages article{padding:11px;background:#f5f7f2;border-radius:6px}
+.mentor-chat-messages strong{font-size:11px;color:#45604b}
+.mentor-chat-messages p{font-size:12px;line-height:1.7;white-space:pre-line;overflow-wrap:anywhere}
+.mentor-chat-messages small{font-size:9px;color:#89938a}
+.mentor-chat>form{display:grid;gap:8px}
+@media(max-width:600px){.program-heading{align-items:flex-start;flex-direction:column}.program-form-grid{grid-template-columns:1fr}.program-tabs button{flex:1;justify-content:center}.student-programs{padding:14px}}
