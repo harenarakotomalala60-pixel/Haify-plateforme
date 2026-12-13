@@ -39,11 +39,15 @@ export default async function handler(req, res) {
     const question = typeof body.message === "string" ? body.message.trim().slice(0, MAX_QUESTION) : "";
     if (!domainSlug || !lessonId || !question) return send(res, 400, { error: "Choisissez un domaine et une leçon, puis posez votre question." });
 
-    const { data: enrollment, error: enrollmentError } = await supabase
-      .from("enrollments").select("id")
-      .eq("user_id", userData.user.id).eq("domain_slug", domainSlug).eq("status", "active").maybeSingle();
-    if (enrollmentError) return send(res, 403, { error: "Impossible de vérifier votre accès au domaine." });
-    if (!enrollment) return send(res, 403, { error: "Un accès actif à ce domaine est nécessaire pour utiliser son tuteur." });
+    const { data: isAdmin, error: adminError } = await supabase.rpc("is_haify_admin");
+    if (adminError) return send(res, 403, { error: "Impossible de vérifier les droits du compte." });
+    if (!isAdmin) {
+      const { data: enrollment, error: enrollmentError } = await supabase
+        .from("enrollments").select("id")
+        .eq("user_id", userData.user.id).eq("domain_slug", domainSlug).eq("status", "active").maybeSingle();
+      if (enrollmentError) return send(res, 403, { error: "Impossible de vérifier votre accès au domaine." });
+      if (!enrollment) return send(res, 403, { error: "Un accès actif à ce domaine est nécessaire pour utiliser son tuteur." });
+    }
 
     const [{ data: domain, error: domainError }, { data: lessons, error: lessonsError }] = await Promise.all([
       supabase.from("domains").select("title,description").eq("slug", domainSlug).maybeSingle(),
@@ -55,9 +59,13 @@ export default async function handler(req, res) {
     const selected = lessons.find((lesson) => lesson.id === lessonId);
     if (!selected) return send(res, 404, { error: "La leçon choisie n'appartient pas à ce domaine." });
 
-    const { data: used, error: quotaError } = await supabase.rpc("consume_haify_ai_request", { p_user_id: userData.user.id });
-    if (quotaError) return send(res, 503, { error: "Impossible de vérifier le quota du tuteur." });
-    if (used === 0) return send(res, 429, { error: "Limite quotidienne atteinte : 30 questions par jour. Revenez demain.", remaining: 0 });
+    let used = 0;
+    if (!isAdmin) {
+      const { data, error: quotaError } = await supabase.rpc("consume_haify_ai_request", { p_user_id: userData.user.id });
+      if (quotaError) return send(res, 503, { error: "Impossible de vérifier le quota du tuteur." });
+      used = data;
+      if (used === 0) return send(res, 429, { error: "Limite quotidienne atteinte : 30 questions par jour. Revenez demain.", remaining: 0 });
+    }
 
     let context = "";
     for (const lesson of lessons) {
@@ -121,7 +129,7 @@ ${context}`;
     if (typeof answer !== "string" || !answer.trim()) return send(res, 502, { error: "Le tuteur n'a pas produit de réponse. Réessayez." });
     return send(res, 200, {
       answer: answer.trim(),
-      remaining: Math.max(0, 30 - used),
+      remaining: isAdmin ? null : Math.max(0, 30 - used),
       model: MODEL,
       mode: "generative_course_tutor",
       lessons_searched: lessons.length,
