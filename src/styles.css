@@ -99,3 +99,47 @@
 .group-message{padding:10px 12px;background:#f4f6f1;border-radius:7px;max-width:90%;font-size:12px}.group-message.mine{margin-left:auto;background:#e8f0e5}.group-message strong{font-size:10px;color:#365342}.group-message p{margin:5px 0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}.group-message small{font-size:9px;color:#89928a}
 .group-chat-form{display:flex;gap:8px;border-top:1px solid #e8ece5;padding-top:12px}.group-chat-form input{flex:1}.group-chat-form button{min-width:44px;justify-content:center}
 @media(max-width:760px){.community-layout{grid-template-columns:1fr}.community-panel{padding:16px}.community-toolbar{align-items:stretch;flex-direction:column}.community-toolbar .primary-btn{justify-content:center}}
+
+/* HAIFY learning studio */
+.studio-tabs{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:-10px 0 25px}
+.studio-tabs button,.admin-tabs button{display:inline-flex;align-items:center;gap:8px;border:1px solid #e2e8df;background:#fffefa;color:#526158;padding:11px 15px;border-radius:6px;font-size:12px}
+.studio-tabs button.active,.admin-tabs button.active{background:#eaf0e7;border-color:#bdcdbb;color:#294536;font-weight:700}
+.studio-layout{display:grid;grid-template-columns:260px minmax(0,1fr);gap:18px;align-items:start}
+.studio-menu,.resource-list{display:grid;gap:7px}
+.studio-menu button,.resource-list button{display:flex;gap:11px;align-items:center;text-align:left;padding:13px;border:1px solid #e7ebe4;border-radius:7px;background:#fffefa;color:#425449}
+.studio-menu button.active,.resource-list button.active{background:#edf2e9;border-color:#cbd8c8}
+.studio-menu strong,.studio-menu small{display:block}.studio-menu strong{font-size:12px}.studio-menu small{font-size:10px;color:#829087;margin-top:4px;line-height:1.4}
+.studio-panel,.resource-card{background:#fffefa;border:1px solid #e7ebe4;border-radius:8px;padding:clamp(18px,3vw,30px);min-width:0}
+.studio-heading{display:flex;align-items:center;gap:13px;color:#42614d;margin-bottom:20px}
+.studio-heading h2,.resource-card h2{font:500 26px 'Playfair Display';color:#294536;margin:0 0 4px}
+.studio-heading p{font-size:12px;color:#7a867d;margin:0}
+.studio-form{display:grid;gap:15px}.studio-form label,.code-lab>label{display:grid;gap:8px;font-size:11px;font-weight:700;color:#526158}
+.studio-form textarea,.studio-form select,.code-lab textarea{width:100%;border:1px solid #dce4d9;border-radius:6px;padding:12px;background:#fff;color:#26372e;font:13px 'DM Sans';resize:vertical}
+.studio-output{margin-top:24px;padding:18px;background:#f5f7f2;border:1px solid #e2e9df;border-radius:7px}
+.studio-output-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:13px}
+.studio-output-head>div{display:flex;gap:8px}.studio-output-head button{display:inline-flex;align-items:center;gap:6px;border:1px solid #d9e2d7;border-radius:5px;padding:8px 10px;background:#fff;color:#35513e;font-size:11px}
+.studio-output pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.75 'DM Sans';color:#435349;margin:0 0 13px}
+.studio-output>small,.studio-form>small{font-size:10px;color:#7e8a80;line-height:1.6}
+.code-editor{min-height:280px;font:13px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace!important;background:#17251f!important;color:#e4efe4!important;tab-size:2}
+.code-note{padding:14px;background:#f4f0e7;color:#786449;font-size:11px;line-height:1.6;border-radius:5px;margin-top:15px}
+.resource-layout{display:grid;grid-template-columns:280px minmax(0,1fr);gap:18px}
+.resource-list button{font-size:12px}
+.resource-card{min-height:250px}.resource-card h2{margin:17px 0}.resource-card p{font-size:14px;line-height:1.9;color:#5d6b60;white-space:pre-line;margin-bottom:25px}
+.student-progress{margin:35px 0;padding:24px;background:#f5f7f2;border:1px solid #e4e9e1;border-radius:8px}
+.student-progress-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:17px}
+.student-progress-head h2{display:flex;align-items:center;gap:9px;font:500 23px 'Playfair Display';margin:7px 0;color:#294536}
+.student-progress-card{background:#fffefa;border:1px solid #e5eae2;border-radius:7px;padding:15px;margin:10px 0;display:grid;gap:9px}
+.student-progress-card>div:first-child{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.student-progress-card strong{font-size:13px;color:#304b39}.student-progress-card small{font-size:10px;color:#7b887e}
+.student-progress-card .admin-progress-track{height:7px;background:#e9eee7;border-radius:10px;overflow:hidden}
+.student-progress-card .admin-progress-track i{display:block;height:100%;background:#6e8c70}
+.certificate-hint,.certificate-footnote{font-size:10px;color:#7f8a80;line-height:1.6}
+.certificate-footnote{margin:16px 0 0}
+.admin-overview{display:grid;gap:18px}.admin-metric-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.admin-metric-grid article{padding:19px;background:#fffefa;border:1px solid #e7ebe4;border-radius:7px;display:grid;gap:8px}
+.admin-metric-grid small{font-size:9px;letter-spacing:1px;color:#8a795f;font-weight:700}
+.admin-metric-grid strong{font:500 31px 'Playfair Display';color:#294536}
+.admin-metric-grid span{font-size:10px;color:#7c887f}
+.report-message-btn{display:inline-flex;align-items:center;gap:5px;border:0;background:transparent;color:#98724c;font-size:10px;padding:4px 0}
+@media(max-width:850px){.studio-layout,.resource-layout{grid-template-columns:1fr}.studio-menu{grid-template-columns:repeat(2,minmax(0,1fr))}.resource-list{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.studio-menu,.resource-list{grid-template-columns:1fr}.admin-metric-grid{grid-template-columns:1fr}.student-progress{padding:15px}.student-progress-head{align-items:flex-start;flex-direction:column}}
