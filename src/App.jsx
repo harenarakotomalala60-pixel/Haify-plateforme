@@ -3,6 +3,7 @@ import { BookOpen, GraduationCap, Menu, X, ArrowRight, CheckCircle2, Globe2, Bra
 import { supabase, isSupabaseConfigured } from './lib/supabase';
 import AdminWorkspace from './components/AdminWorkspace.jsx';
 import StudentCommunity from './components/StudentCommunity.jsx';
+import FreeAcademy from './components/FreeAcademy.jsx';
 
 const initialDomains = [
   { slug: 'informatique', name: 'Informatique', category: 'TECHNOLOGIE', description: 'Maîtrisez les bases du numérique, de la programmation et des outils informatiques.', icon: '⌘', color: 'mint' },
@@ -174,7 +175,7 @@ function App() {
       <a className="brand" href="#" onClick={(e) => {e.preventDefault(); go('Accueil')}}><span className="brand-mark">H</span><span>HAIFY<span className="brand-dot">.</span><small>APPRENDRE AUTREMENT</small></span></a>
       <button className="mobile-toggle" onClick={() => setMobileOpen(!mobileOpen)} aria-label="Ouvrir le menu">{mobileOpen ? <X/> : <Menu/>}</button>
       <nav className={mobileOpen ? 'nav open' : 'nav'}>
-        {['Accueil','Formations','À propos'].map(item => <button key={item} className={active === item ? 'nav-link active' : 'nav-link'} onClick={() => go(item)}>{item}</button>)}
+        {['Accueil','Formations','Cours gratuits','À propos'].map(item => <button key={item} className={active === item ? 'nav-link active' : 'nav-link'} onClick={() => go(item)}>{item}</button>)}
         {user ? <><button className="nav-login" onClick={() => go('Mon espace')}><UserCircle2 size={15}/> Mon espace</button>{isAdmin && <button className="nav-login" onClick={() => go('Administration')}><ShieldCheck size={15}/> Administration</button>}<button className="nav-login" onClick={signOut}><LogOut size={15}/> Déconnexion</button></> : <><button className="nav-login" onClick={() => openAuth('login')}>Se connecter</button><button className="nav-cta" onClick={() => openAuth('signup')}>Créer un compte <ArrowRight size={16}/></button></>}
         <button className="nav-cta" onClick={() => go('Formations')}>Découvrir les cours <ArrowRight size={16}/></button>
       </nav>
@@ -208,6 +209,8 @@ function App() {
       <section className="quote-band"><span className="quote-mark">“</span><p>Le but de l’éducation n’est pas seulement de transmettre un savoir, mais de donner à chacun les moyens de penser et d’agir par lui-même.</p><span className="quote-credit">L’ESPRIT HAIFY</span></section>
       <section className="bottom-cta"><div><div className="eyebrow">VOTRE PROCHAINE ÉTAPE COMMENCE ICI</div><h2>Le savoir ouvre des possibilités.</h2><p>Choisissez un domaine et commencez à construire vos compétences.</p></div><button className="primary-btn" onClick={() => go('Formations')}>Voir les formations <ArrowRight size={17}/></button></section>
     </main>}
+
+    {active === 'Cours gratuits' && <FreeAcademy user={user} onNotice={setNotice} onSignup={() => openAuth('signup')}/>}
 
     {active === 'Formations' && <main className="page-main"><div className="page-intro"><div className="eyebrow">LES PARCOURS HAIFY</div><h1>Choisissez votre <em>domaine.</em></h1><p>Chaque parcours dure six mois et comprend 16 leçons, six évaluations mensuelles et un examen final. Les cours sont accessibles après activation de l’inscription.</p></div><div className="domain-grid all-domains">{domains.map(d => <DomainCard key={d.slug} domain={d} onClick={() => setSelected(d)}/>)}</div><div className="pricing-note"><strong>3 $ / mois / domaine</strong><span>Paiement prévu par MVola ou Airtel Money. Les paiements seront ouverts après validation des comptes marchands.</span></div></main>}
 
