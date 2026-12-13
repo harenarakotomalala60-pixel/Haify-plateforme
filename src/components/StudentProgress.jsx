@@ -10,7 +10,7 @@ export default function StudentProgress({user,domains,onNotice,onContinue}){
    supabase.from('lessons').select('id,domain_slug,title,position').eq('published',true).order('position'),
    supabase.from('lesson_progress').select('lesson_id,completed_at').eq('user_id',user.id),
    supabase.from('assessments').select('id,domain_slug,kind,title').eq('published',true),
-   supabase.from('assessment_attempts').select('assessment_id,score,passed,submitted_at').eq('user_id',user.id).order('submitted_at',{ascending:false})
+   supabase.from('assessment_attempts').select('assessment_id,score,passed,submitted_at,grading_status').eq('user_id',user.id).order('submitted_at',{ascending:false})
   ]);
   const errors=results.filter(r=>r.error);
   if(errors.length)onNotice('Certaines données de progression ne sont pas accessibles : '+errors[0].error.message);
@@ -29,7 +29,7 @@ export default function StudentProgress({user,domains,onNotice,onContinue}){
  {busy?<p className="empty-state">Chargement de votre progression…</p>:domains.map(domain=>{
   const list=lessons.filter(l=>l.domain_slug===domain.slug),count=list.filter(l=>completed.has(l.id)).length,percent=list.length?Math.round(count/list.length*100):0,nextLesson=list.find(l=>!completed.has(l.id));
   const finals=assessments.filter(a=>a.domain_slug===domain.slug&&a.kind==='final');
-  const passed=finals.length>0&&finals.some(a=>latest.get(a.id)?.passed===true);
+  const passed=finals.length>0&&finals.some(a=>attempts.some(x=>x.assessment_id===a.id&&x.grading_status==='reviewed'&&x.passed===true));
   const certified=list.length>0&&count===list.length&&passed;
   return <article className="student-progress-card" key={domain.slug}><div><strong>{domain.name}</strong><small>{count} / {list.length} leçons terminées · {percent}%</small></div><div className="admin-progress-track"><i style={{width:percent+'%'}}/></div>{nextLesson&&count>0&&<small className="certificate-hint">Prochaine étape conseillée : {nextLesson.title}</small>}{onContinue&&list.length>0&&<button className="secondary-tool-btn" onClick={()=>onContinue(domain)}>Continuer le parcours <span aria-hidden="true">→</span></button>}{certified?<button className="primary-btn" onClick={()=>printCertificate(domain)}><Award size={16}/> Imprimer le certificat</button>:<small className="certificate-hint">{list.length===0?'Contenu en cours de préparation':!passed?'Réussissez l’évaluation finale pour obtenir le certificat':'Terminez toutes les leçons pour débloquer le certificat.'}</small>}</article>;
  })}
