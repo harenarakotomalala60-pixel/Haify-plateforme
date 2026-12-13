@@ -328,7 +328,8 @@ function CourseWorkspace({domain,user,isAdmin=false,onNotice,onLogin}) {
   const [exam,setExam]=useState(null);
   const [answers,setAnswers]=useState([]);
   const [grade,setGrade]=useState(null);
-  const [remaining,setRemaining]=useState(30);\n  const [exerciseCompleted,setExerciseCompleted]=useState(false);
+  const [remaining,setRemaining]=useState(30);
+  const [exerciseCompleted,setExerciseCompleted]=useState(false);
   useEffect(()=>{
     if(!domain||!user||!supabase)return;
     let cancelled=false;
