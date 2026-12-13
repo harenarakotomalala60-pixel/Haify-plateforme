@@ -87,7 +87,7 @@ export default function AdminWorkspace({ onNotice }) {
   const exportCsv = () => {
     const quote = value => '"' + String(value ?? '').replaceAll('"','""') + '"';
     const lines = [['Apprenant','Email','Domaine','Leçons terminées','Total leçons','Tentatives','Moyenne','Dernière activité'],...progress.map(row=>[row.full_name,row.email,row.domain_slug,row.completed_lessons,row.total_lessons,row.assessment_attempts,row.average_score,row.last_activity])];
-    const csv='\\uFEFF'+lines.map(line=>line.map(quote).join(';')).join('\\n');
+    const csv='\uFEFF'+lines.map(line=>line.map(quote).join(';')).join('\n');
     const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='haify-progression-etudiants.csv';a.click();URL.revokeObjectURL(url);
   };
   const activeEnrollments = rows.filter(row=>row.status==='active').length;
