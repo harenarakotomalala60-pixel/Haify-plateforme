@@ -69,7 +69,7 @@ function App() {
 
   useEffect(() => {
     if (!supabase || !user) { setEnrollments([]); return; }
-    supabase.from('enrollments').select('id,domain_slug,status,created_at').order('created_at', { ascending: false })
+    supabase.from('enrollments').select('id,domain_slug,status,current_month,created_at').order('created_at', { ascending: false })
       .then(({ data, error }) => {
         if (error) setNotice('Impossible de charger vos inscriptions : ' + error.message);
         else setEnrollments(data || []);
@@ -223,7 +223,7 @@ function App() {
 
     {active === 'Formations' && <main className="page-main"><div className="page-intro"><div className="eyebrow">LES PARCOURS HAIFY</div><h1>Choisissez votre <em>domaine.</em></h1><p>Chaque parcours dure six mois et comprend 16 leçons, six évaluations mensuelles et un examen final. Les cours sont accessibles après activation de l’inscription.</p></div><div className="domain-grid all-domains">{domains.map(d => <DomainCard key={d.slug} domain={d} onClick={() => setSelected(d)}/>)}</div><div className="pricing-note"><strong>3 $ / mois / domaine</strong><span>Paiement prévu par MVola ou Airtel Money. Les paiements seront ouverts après validation des comptes marchands.</span></div></main>}
 
-    {active === 'Cours' && <main className="page-main course-page"><button className="text-btn" onClick={() => go('Formations')}><ChevronLeft size={16}/> Tous les domaines</button><div className="page-intro"><div className="eyebrow">PARCOURS HAIFY · 6 MOIS</div><h1>{currentDomain?.name}</h1><p>16 leçons, exercices corrigés, six évaluations mensuelles et examen final.</p></div><CourseWorkspace domain={currentDomain} user={user} isAdmin={isAdmin} onNotice={setNotice} onLogin={() => openAuth('login')}/></main>}
+    {active === 'Cours' && <main className="page-main course-page"><button className="text-btn" onClick={() => go('Formations')}><ChevronLeft size={16}/> Tous les domaines</button><div className="page-intro"><div className="eyebrow">PARCOURS HAIFY · 6 MOIS</div><h1>{currentDomain?.name}</h1><p>16 leçons, exercices corrigés, six évaluations mensuelles et examen final.</p></div><CourseWorkspace domain={currentDomain} user={user} currentMonth={enrollments.find(e=>e.domain_slug===currentDomain?.slug)?.current_month || 0} isEnrolled={enrollments.some(e=>e.domain_slug===currentDomain?.slug && e.status==='active')} isAdmin={isAdmin} onNotice={setNotice} onLogin={() => openAuth('login')}/></main>}
     {active === 'Administration' && isAdmin && <AdminWorkspace onNotice={setNotice}/>}
     {active === 'À propos' && <main className="page-main about-page"><div className="eyebrow">NOTRE VISION</div><h1>Devenir <em>autonome</em> par le savoir.</h1><p className="about-lead">HAIFY est une plateforme éducative créée par Harena Rakotomalala, avec l’ambition de rendre l’apprentissage plus accessible, plus clair et plus utile au quotidien. Le projet encourage chacun à développer ses connaissances, son autonomie et ses compétences.</p><div className="about-values"><div><BrainCircuit/><h3>Comprendre</h3><p>Construire des connaissances solides plutôt que mémoriser sans comprendre.</p></div><div><BookOpen/><h3>Pratiquer</h3><p>Apprendre en faisant, grâce aux exercices et aux mises en situation.</p></div><div><GraduationCap/><h3>Progresser</h3><p>Avancer étape par étape et mesurer les acquis à la fin du parcours.</p></div></div></main>}
 
@@ -318,7 +318,7 @@ function LessonExercise({domain, lesson, onNotice, onGraded}) {
   </section>;
 }
 
-function CourseWorkspace({domain,user,isAdmin=false,onNotice,onLogin}) {
+function CourseWorkspace({domain,user,currentMonth=0,isEnrolled=false,isAdmin=false,onNotice,onLogin}) {
   const [lessons,setLessons]=useState([]);
   const [assessments,setAssessments]=useState([]);
   const [completed,setCompleted]=useState([]);
