@@ -238,8 +238,17 @@ function CourseWorkspace({domain,user,onNotice,onLogin}) {
     const q=question.trim();const prev=messages;
     setMessages([...prev,{role:'user',content:q}]);setQuestion('');setBusy(true);
     try{
-      const {data,error}=await supabase.functions.invoke('haify-tutor',{body:{action:'tutor',domain_slug:domain.slug,lesson_id:selected.id,message:q,history:prev.slice(-8)}});
-      if(error)throw error;if(data.error)throw new Error(data.error);
+      const {data:sessionData,error:sessionError}=await supabase.auth.getSession();
+      if(sessionError)throw sessionError;
+      const accessToken=sessionData?.session?.access_token;
+      if(!accessToken)throw new Error('Reconnectez-vous pour utiliser le tuteur IA.');
+      const response=await fetch('/api/tutor',{
+        method:'POST',
+        headers:{'Content-Type':'application/json','Authorization':`Bearer ${accessToken}`},
+        body:JSON.stringify({domain_slug:domain.slug,lesson_id:selected.id,message:q,history:prev.slice(-8)})
+      });
+      const data=await response.json();
+      if(!response.ok||data.error)throw new Error(data.error||'Le tuteur est indisponible.');
       setMessages(x=>[...x,{role:'assistant',content:data.answer}]);if(typeof data.remaining==='number')setRemaining(data.remaining);
     }catch(err){setMessages(x=>[...x,{role:'assistant',content:'Le tuteur est indisponible : '+err.message}]);}
     finally{setBusy(false);}
