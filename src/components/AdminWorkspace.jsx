@@ -137,9 +137,32 @@ export default function AdminWorkspace({ onNotice }) {
       <button className={tab === 'journal' ? 'active' : ''} onClick={() => setTab('journal')}><Activity size={16}/> Journal admin</button>
       <button className={tab === 'messages' ? 'active' : ''} onClick={() => setTab('messages')}><MessageSquare size={16}/> Messages étudiants</button>
       <button className={tab === 'enrollments' ? 'active' : ''} onClick={() => setTab('enrollments')}><Users size={16}/> Inscriptions</button>
+      <button className={tab === 'business' ? 'active' : ''} onClick={() => setTab('business')}><TrendingUp size={16}/> HAIFY Business</button>
       <button className="admin-refresh" onClick={load} disabled={busy}><RefreshCw size={15}/> Actualiser</button>
     </div>
 
+    {tab === 'business' && <section className="admin-panel">
+      <div className="admin-panel-heading"><div><TrendingUp size={19}/><strong>HAIFY Business — Sources de revenus</strong></div><span className="status-pill">Configuration initiale</span></div>
+      <p>Gérez les activités commerciales de HAIFY. Les statuts ci-dessous indiquent les fonctionnalités prévues ; ils ne signifient pas que les paiements ou ventes sont déjà opérationnels.</p>
+      <div className="admin-metric-grid">
+        <article><small>REVENUS ENCAISSÉS</small><strong>—</strong><span>Connectez d’abord un moyen de paiement</span></article>
+        <article><small>TRANSACTIONS</small><strong>—</strong><span>Aucune transaction commerciale reliée ici</span></article>
+        <article><small>PAIEMENTS</small><strong>À configurer</strong><span>MVola et Airtel Money non connectés</span></article>
+        <article><small>COURS PARTICULIERS</small><strong>Exclus</strong><span>Cette activité ne fait pas partie de HAIFY</span></article>
+      </div>
+      <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Activité</th><th>Modèle de revenus</th><th>État</th><th>Prochaine étape</th></tr></thead><tbody>
+        <tr><td><strong>Abonnements Premium</strong></td><td>3 $ / mois / domaine</td><td>À connecter</td><td>Finaliser MVola / Airtel Money</td></tr>
+        <tr><td><strong>Certificats de formation</strong></td><td>Frais de délivrance facultatifs</td><td>À développer</td><td>Définir critères, prix et vérification</td></tr>
+        <tr><td><strong>Boutique numérique</strong></td><td>Vente de ressources pédagogiques</td><td>À développer</td><td>Catalogue, commandes et livraison numérique</td></tr>
+        <tr><td><strong>Offres établissements</strong></td><td>Licences par école / centre</td><td>À développer</td><td>Offres, contrats et gestion des licences</td></tr>
+        <tr><td><strong>Formations professionnelles</strong></td><td>Contrats entreprises</td><td>À développer</td><td>Catalogue B2B et demandes de devis</td></tr>
+        <tr><td><strong>Partenariats & sponsoring</strong></td><td>Financement de programmes</td><td>À développer</td><td>Dossier partenaire et suivi des contrats</td></tr>
+        <tr><td><strong>Publicité responsable</strong></td><td>Espaces sponsorisés identifiés</td><td>À étudier</td><td>Politique publicitaire et contrôle des annonces</td></tr>
+        <tr><td><strong>Concours éducatifs</strong></td><td>Partenariats et sponsors</td><td>À développer</td><td>Règlement, calendrier et sponsors</td></tr>
+        <tr><td><strong>Licence / marque blanche</strong></td><td>Licence annuelle de plateforme</td><td>À développer</td><td>Offre technique et contrats de licence</td></tr>
+      </tbody></table></div>
+      <div className="admin-callout"><strong>Important — aucun revenu fictif</strong><p>Les chiffres ne seront affichés qu’à partir de transactions réellement confirmées. Les paiements, remboursements, commissions et rapports financiers nécessitent encore leurs intégrations sécurisées.</p></div>
+    </section>}
     {tab === 'overview' && <section className="admin-overview">
       <div className="admin-metric-grid">
         <article><small>INSCRIPTIONS</small><strong>{rows.length}</strong><span>Toutes les demandes enregistrées</span></article>
