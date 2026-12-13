@@ -27,7 +27,10 @@ function App() {
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [currentDomain, setCurrentDomain] = useState(null);
-  const [isAdmin, setIsAdmin] = useState(false);\n  const [paymentMethod, setPaymentMethod] = useState('MVOLA');\n  const [paymentPhone, setPaymentPhone] = useState('');\n  const [paymentBusy, setPaymentBusy] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [paymentMethod, setPaymentMethod] = useState('MVOLA');
+  const [paymentPhone, setPaymentPhone] = useState('');
+  const [paymentBusy, setPaymentBusy] = useState(false);
 
   useEffect(() => {
     if (!supabase) return;
