@@ -193,3 +193,15 @@
 .mentor-chat-messages small{font-size:9px;color:#89938a}
 .mentor-chat>form{display:grid;gap:8px}
 @media(max-width:600px){.program-heading{align-items:flex-start;flex-direction:column}.program-form-grid{grid-template-columns:1fr}.program-tabs button{flex:1;justify-content:center}.student-programs{padding:14px}}
+
+/* Assessment submission and review */
+.exam-review-card{display:grid;gap:12px;padding:18px;margin:12px 0;background:#fffefa;border:1px solid #e4e9e1;border-radius:8px}
+.exam-review-card>div:first-child{display:grid;gap:4px}
+.exam-review-card>div:first-child strong{font-size:13px;color:#34513c}
+.exam-review-card>div:first-child small{font-size:10px;color:#849087}
+.exam-review-answer{padding:12px;background:#f5f7f2;border-radius:6px}
+.exam-review-answer strong{display:block;font-size:12px;color:#3c5342}
+.exam-review-answer p{font-size:12px;line-height:1.7;color:#536157;white-space:pre-line;overflow-wrap:anywhere;margin:8px 0 0}
+.exam-review-card label{display:grid;gap:6px;font-size:11px;font-weight:600;color:#526158}
+.exam-review-card input,.exam-review-card textarea{width:100%;border:1px solid #dce5d9;border-radius:5px;padding:10px;background:#fff;font:12px 'DM Sans'}
+.exam-result .certificate-hint{display:block;margin-top:12px}
