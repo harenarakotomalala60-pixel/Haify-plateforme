@@ -239,21 +239,21 @@ function App() {
 
 
 function splitLessonContent(content) {
-  const sections = String(content || "").split(/(?=^##\\s)/m);
+  const sections = String(content || "").split(/(?=^##\s)/m);
   const visible = [];
   let exercise = "";
   for (const section of sections) {
-    const lines = section.split("\\n");
-    const heading = (lines[0] || "").replace(/^##\\s*/, "").trim().toLowerCase();
-    const body = lines.slice(1).join("\\n").trim();
+    const lines = section.split("\n");
+    const heading = (lines[0] || "").replace(/^##\s*/, "").trim().toLowerCase();
+    const body = lines.slice(1).join("\n").trim();
     if (heading.startsWith("exercice")) exercise = body;
     else if (!heading.startsWith("corrigé") && !heading.startsWith("correction") && !heading.startsWith("vérification des acquis") && section.trim()) visible.push(section.trim());
   }
-  return { visible: visible.join("\\n\\n"), exercise };
+  return { visible: visible.join("\n\n"), exercise };
 }
 
 function renderLessonText(content) {
-  return String(content || "").split("\\n").map((line, i) =>
+  return String(content || "").split("\n").map((line, i) =>
     line.startsWith("## ") ? <h3 key={i}>{line.slice(3)}</h3> :
     line.startsWith("**") ? <p key={i}><strong>{line.replaceAll("**", "")}</strong></p> :
     line ? <p key={i}>{line}</p> : null
