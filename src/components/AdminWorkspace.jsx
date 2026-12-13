@@ -8,6 +8,7 @@ const dateLabel = value => value ? new Date(value).toLocaleDateString('fr-FR') :
 
 export default function AdminWorkspace({ onNotice }) {
   const [rows, setRows] = useState([]);
+  const [userRows, setUserRows] = useState([]);
   const [progress, setProgress] = useState([]);
   const [domains, setDomains] = useState([]);
   const [reports, setReports] = useState([]);
@@ -27,14 +28,15 @@ export default function AdminWorkspace({ onNotice }) {
 
   const load = useCallback(async () => {
     setBusy(true);
-    const [enrollmentResult, progressResult, domainResult, reportResult, lessonResult, auditResult, attemptResult] = await Promise.all([
+    const [enrollmentResult, progressResult, domainResult, reportResult, lessonResult, auditResult, attemptResult, usersResult] = await Promise.all([
       supabase.rpc('admin_list_enrollments'),
       supabase.rpc('admin_list_learning_progress'),
       supabase.from('domains').select('slug,title').order('title'),
       supabase.from('student_message_reports').select('id,reporter_id,group_id,message_id,reason,status,created_at').order('created_at',{ascending:false}).limit(200),
       supabase.from('lessons').select('id,domain_slug,title,summary,content_md,position,published').order('domain_slug').order('position'),
       supabase.from('admin_audit_log').select('id,admin_id,action,target_type,target_id,details,created_at').order('created_at',{ascending:false}).limit(100),
-      supabase.from('assessment_attempts').select('id,user_id,assessment_id,answers,submitted_at,assessments(title,domain_slug)').eq('grading_status','pending').order('submitted_at',{ascending:true}).limit(100)
+      supabase.from('assessment_attempts').select('id,user_id,assessment_id,answers,submitted_at,assessments(title,domain_slug)').eq('grading_status','pending').order('submitted_at',{ascending:true}).limit(100),
+      supabase.rpc('admin_list_users')
     ]);
     if (enrollmentResult.error) onNotice('Chargement des inscriptions impossible : ' + enrollmentResult.error.message);
     else setRows(enrollmentResult.data || []);
@@ -46,6 +48,7 @@ export default function AdminWorkspace({ onNotice }) {
     if (lessonResult.error) onNotice('Chargement des leçons impossible : '+lessonResult.error.message); else setCourseLessons(lessonResult.data||[]);
     if (auditResult.error) onNotice('Chargement du journal impossible : '+auditResult.error.message); else setAuditRows(auditResult.data||[]);
     if (attemptResult.error) onNotice('Chargement des copies à corriger impossible : '+attemptResult.error.message); else setPendingAttempts(attemptResult.data||[]);
+    if (usersResult.error) onNotice('Chargement des comptes impossible : '+usersResult.error.message); else setUserRows(usersResult.data||[]);
     setBusy(false);
   }, [onNotice]);
 
@@ -137,6 +140,7 @@ export default function AdminWorkspace({ onNotice }) {
       <button className={tab === 'journal' ? 'active' : ''} onClick={() => setTab('journal')}><Activity size={16}/> Journal admin</button>
       <button className={tab === 'messages' ? 'active' : ''} onClick={() => setTab('messages')}><MessageSquare size={16}/> Messages étudiants</button>
       <button className={tab === 'enrollments' ? 'active' : ''} onClick={() => setTab('enrollments')}><Users size={16}/> Inscriptions</button>
+      <button className={tab === 'users' ? 'active' : ''} onClick={() => setTab('users')}><ShieldCheck size={16}/> Utilisateurs ({userRows.length})</button>
       <button className={tab === 'business' ? 'active' : ''} onClick={() => setTab('business')}><TrendingUp size={16}/> HAIFY Business</button>
       <button className="admin-refresh" onClick={load} disabled={busy}><RefreshCw size={15}/> Actualiser</button>
     </div>
@@ -235,6 +239,20 @@ export default function AdminWorkspace({ onNotice }) {
       <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Domaine</th><th>Leçon</th><th>Position</th><th>Publication</th><th></th></tr></thead><tbody>{courseLessons.map(lesson=><tr key={lesson.id}><td>{lesson.domain_slug}</td><td><strong>{lesson.title}</strong><small>{lesson.summary}</small></td><td>{lesson.position}</td><td>{lesson.published?'Publiée':'Brouillon'}</td><td><button className="text-btn" onClick={()=>editLesson(lesson)}>Modifier</button></td></tr>)}</tbody></table></div>
     </section>}
     {tab === 'journal' && <section className="admin-panel"><div className="admin-panel-heading"><div><Activity size={19}/><strong>Journal des actions administratives</strong></div><span className="admin-muted">{auditRows.length} entrée(s) récentes</span></div>{auditRows.length?<div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Date</th><th>Action</th><th>Cible</th><th>Détails</th></tr></thead><tbody>{auditRows.map(row=><tr key={row.id}><td>{dateLabel(row.created_at)}</td><td>{row.action}</td><td>{row.target_type}<small>{row.target_id||'—'}</small></td><td>{JSON.stringify(row.details||{})}</td></tr>)}</tbody></table></div>:<p className="empty-state">Aucune action administrative enregistrée pour le moment.</p>}</section>}
+    {tab === 'users' && <section className="admin-panel">
+      <div className="admin-panel-heading"><div><Users size={19}/><strong>{userRows.length} compte(s) HAIFY</strong></div><span className="admin-muted">Annuaire des utilisateurs</span></div>
+      <p className="admin-help">Cette liste affiche tous les comptes créés sur HAIFY, indépendamment de leurs inscriptions aux formations. Les rôles sont lus depuis les profils sécurisés.</p>
+      {busy ? <p className="empty-state">Chargement…</p> : userRows.length === 0 ? <p className="empty-state">Aucun compte trouvé.</p> :
+        <div className="admin-table-wrap"><table className="admin-table">
+          <thead><tr><th>Utilisateur</th><th>Adresse e-mail</th><th>Rôle</th><th>Création du compte</th></tr></thead>
+          <tbody>{userRows.map(user => <tr key={user.user_id}>
+            <td><strong>{user.full_name || 'Sans nom'}</strong></td>
+            <td>{user.email || '—'}</td>
+            <td><span className="status-pill">{user.role === 'admin' ? 'Administrateur' : 'Étudiant'}</span></td>
+            <td>{dateLabel(user.created_at)}</td>
+          </tr>)}</tbody>
+        </table></div>}
+    </section>}
     {tab === 'enrollments' && <section className="admin-panel">
       <div className="admin-panel-heading"><div><Users size={19}/><strong>{rows.length} inscription(s)</strong></div></div>
       {busy ? <p className="empty-state">Chargement…</p> : rows.length === 0 ? <p className="empty-state">Aucune demande d’inscription pour le moment.</p> :
