@@ -11,6 +11,9 @@ export default function AdminWorkspace({ onNotice }) {
   const [progress, setProgress] = useState([]);
   const [domains, setDomains] = useState([]);
   const [reports, setReports] = useState([]);
+  const [courseLessons, setCourseLessons] = useState([]);
+  const [auditRows, setAuditRows] = useState([]);
+  const [lessonDraft, setLessonDraft] = useState({id:null,domain_slug:'informatique',title:'',summary:'',content_md:'',position:1,published:false});
   const [busy, setBusy] = useState(false);
   const [updating, setUpdating] = useState('');
   const [tab, setTab] = useState('progress');
@@ -22,11 +25,13 @@ export default function AdminWorkspace({ onNotice }) {
 
   const load = useCallback(async () => {
     setBusy(true);
-    const [enrollmentResult, progressResult, domainResult, reportResult] = await Promise.all([
+    const [enrollmentResult, progressResult, domainResult, reportResult, lessonResult, auditResult] = await Promise.all([
       supabase.rpc('admin_list_enrollments'),
       supabase.rpc('admin_list_learning_progress'),
       supabase.from('domains').select('slug,title').order('title'),
-      supabase.from('student_message_reports').select('id,reporter_id,group_id,message_id,reason,status,created_at').order('created_at',{ascending:false}).limit(200)
+      supabase.from('student_message_reports').select('id,reporter_id,group_id,message_id,reason,status,created_at').order('created_at',{ascending:false}).limit(200),
+      supabase.from('lessons').select('id,domain_slug,title,summary,content_md,position,published').order('domain_slug').order('position'),
+      supabase.from('admin_audit_log').select('id,admin_id,action,target_type,target_id,details,created_at').order('created_at',{ascending:false}).limit(100)
     ]);
     if (enrollmentResult.error) onNotice('Chargement des inscriptions impossible : ' + enrollmentResult.error.message);
     else setRows(enrollmentResult.data || []);
@@ -35,6 +40,8 @@ export default function AdminWorkspace({ onNotice }) {
     if (!domainResult.error) setDomains(domainResult.data || []);
     if (reportResult.error) onNotice('Chargement des signalements impossible : ' + reportResult.error.message);
     else setReports(reportResult.data || []);
+    if (lessonResult.error) onNotice('Chargement des leçons impossible : '+lessonResult.error.message); else setCourseLessons(lessonResult.data||[]);
+    if (auditResult.error) onNotice('Chargement du journal impossible : '+auditResult.error.message); else setAuditRows(auditResult.data||[]);
     setBusy(false);
   }, [onNotice]);
 
@@ -56,6 +63,19 @@ export default function AdminWorkspace({ onNotice }) {
     setUpdating('');
   };
 
+  const editLesson = lesson => setLessonDraft({id:lesson.id,domain_slug:lesson.domain_slug,title:lesson.title||'',summary:lesson.summary||'',content_md:lesson.content_md||'',position:lesson.position||1,published:Boolean(lesson.published)});
+  const saveLesson = async event => {
+    event.preventDefault();
+    const payload={domain_slug:lessonDraft.domain_slug,title:lessonDraft.title.trim(),summary:lessonDraft.summary.trim(),content_md:lessonDraft.content_md.trim(),position:Number(lessonDraft.position),published:Boolean(lessonDraft.published)};
+    if(!payload.title||!payload.content_md||!Number.isInteger(payload.position)||payload.position<1){onNotice('Ajoutez un titre, un contenu et une position valide.');return;}
+    const {data:{user}}=await supabase.auth.getUser();
+    const query=lessonDraft.id?supabase.from('lessons').update(payload).eq('id',lessonDraft.id):supabase.from('lessons').insert(payload);
+    const {data,error}=await query.select('id').single();
+    if(error){onNotice('Enregistrement de la leçon impossible : '+error.message);return;}
+    await supabase.from('admin_audit_log').insert({admin_id:user.id,action:lessonDraft.id?'lesson_updated':'lesson_created',target_type:'lesson',target_id:data.id,details:{domain_slug:payload.domain_slug,title:payload.title,published:payload.published}});
+    setLessonDraft({id:null,domain_slug:payload.domain_slug,title:'',summary:'',content_md:'',position:courseLessons.filter(x=>x.domain_slug===payload.domain_slug).length+1,published:false});
+    onNotice('Leçon enregistrée.');load();
+  };
   const updateReport = async (report,status) => {
     const {data:{user}} = await supabase.auth.getUser();
     const {error} = await supabase.from('student_message_reports').update({status,reviewed_by:user.id,reviewed_at:new Date().toISOString()}).eq('id',report.id);
@@ -97,6 +117,8 @@ export default function AdminWorkspace({ onNotice }) {
       <button className={tab === 'overview' ? 'active' : ''} onClick={() => setTab('overview')}><Activity size={16}/> Vue d’ensemble</button>
       <button className={tab === 'progress' ? 'active' : ''} onClick={() => setTab('progress')}><TrendingUp size={16}/> Suivi des parcours</button>
       <button className={tab === 'moderation' ? 'active' : ''} onClick={() => setTab('moderation')}><ShieldCheck size={16}/> Modération ({reports.filter(r=>r.status==='open').length})</button>
+      <button className={tab === 'content' ? 'active' : ''} onClick={() => setTab('content')}><BookOpen size={16}/> Cours et leçons</button>
+      <button className={tab === 'journal' ? 'active' : ''} onClick={() => setTab('journal')}><Activity size={16}/> Journal admin</button>
       <button className={tab === 'messages' ? 'active' : ''} onClick={() => setTab('messages')}><MessageSquare size={16}/> Messages étudiants</button>
       <button className={tab === 'enrollments' ? 'active' : ''} onClick={() => setTab('enrollments')}><Users size={16}/> Inscriptions</button>
       <button className="admin-refresh" onClick={load} disabled={busy}><RefreshCw size={15}/> Actualiser</button>
@@ -148,6 +170,20 @@ export default function AdminWorkspace({ onNotice }) {
       <div className="admin-panel-heading"><div><ShieldCheck size={19}/><strong>{reports.length} signalement(s)</strong></div><span className="admin-muted">Modération des messages communautaires</span></div>
       {!reports.length ? <p className="empty-state">Aucun signalement pour le moment.</p> : <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Signalement</th><th>Motif</th><th>Date</th><th>Statut</th></tr></thead><tbody>{reports.map(report=><tr key={report.id}><td><strong>{report.reporter_id.slice(0,8)}…</strong><small>Message {report.message_id.slice(0,8)}…</small></td><td>{report.reason}</td><td>{dateLabel(report.created_at)}</td><td><select value={report.status} onChange={e=>updateReport(report,e.target.value)}><option value="open">À traiter</option><option value="reviewing">En cours</option><option value="resolved">Résolu</option><option value="dismissed">Classé sans suite</option></select></td></tr>)}</tbody></table></div>}
     </section>}
+    {tab === 'content' && <section className="admin-panel">
+      <div className="admin-panel-heading"><div><BookOpen size={19}/><strong>Gestion des cours et leçons</strong></div><span className="admin-muted">{courseLessons.length} leçon(s)</span></div>
+      <form className="admin-message-form" onSubmit={saveLesson}>
+        <label>Domaine<select value={lessonDraft.domain_slug} onChange={e=>setLessonDraft(v=>({...v,domain_slug:e.target.value}))}>{domains.map(d=><option key={d.slug} value={d.slug}>{d.title}</option>)}</select></label>
+        <label>Titre<input value={lessonDraft.title} maxLength={180} onChange={e=>setLessonDraft(v=>({...v,title:e.target.value}))} required/></label>
+        <label>Résumé<input value={lessonDraft.summary} maxLength={500} onChange={e=>setLessonDraft(v=>({...v,summary:e.target.value}))}/></label>
+        <label>Position<input type="number" min="1" value={lessonDraft.position} onChange={e=>setLessonDraft(v=>({...v,position:e.target.value}))}/></label>
+        <label>Contenu pédagogique (Markdown)<textarea rows={10} value={lessonDraft.content_md} onChange={e=>setLessonDraft(v=>({...v,content_md:e.target.value}))} required/></label>
+        <label className="admin-publish-toggle"><input type="checkbox" checked={lessonDraft.published} onChange={e=>setLessonDraft(v=>({...v,published:e.target.checked}))}/> Publier cette leçon</label>
+        <div className="admin-action-row"><button className="primary-btn" type="submit">{lessonDraft.id?'Enregistrer les modifications':'Créer la leçon'}</button><button className="secondary-tool-btn" type="button" onClick={()=>setLessonDraft({id:null,domain_slug:lessonDraft.domain_slug,title:'',summary:'',content_md:'',position:courseLessons.filter(x=>x.domain_slug===lessonDraft.domain_slug).length+1,published:false})}>Nouvelle leçon</button></div>
+      </form>
+      <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Domaine</th><th>Leçon</th><th>Position</th><th>Publication</th><th></th></tr></thead><tbody>{courseLessons.map(lesson=><tr key={lesson.id}><td>{lesson.domain_slug}</td><td><strong>{lesson.title}</strong><small>{lesson.summary}</small></td><td>{lesson.position}</td><td>{lesson.published?'Publiée':'Brouillon'}</td><td><button className="text-btn" onClick={()=>editLesson(lesson)}>Modifier</button></td></tr>)}</tbody></table></div>
+    </section>}
+    {tab === 'journal' && <section className="admin-panel"><div className="admin-panel-heading"><div><Activity size={19}/><strong>Journal des actions administratives</strong></div><span className="admin-muted">{auditRows.length} entrée(s) récentes</span></div>{auditRows.length?<div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Date</th><th>Action</th><th>Cible</th><th>Détails</th></tr></thead><tbody>{auditRows.map(row=><tr key={row.id}><td>{dateLabel(row.created_at)}</td><td>{row.action}</td><td>{row.target_type}<small>{row.target_id||'—'}</small></td><td>{JSON.stringify(row.details||{})}</td></tr>)}</tbody></table></div>:<p className="empty-state">Aucune action administrative enregistrée pour le moment.</p>}</section>}
     {tab === 'enrollments' && <section className="admin-panel">
       <div className="admin-panel-heading"><div><Users size={19}/><strong>{rows.length} inscription(s)</strong></div></div>
       {busy ? <p className="empty-state">Chargement…</p> : rows.length === 0 ? <p className="empty-state">Aucune demande d’inscription pour le moment.</p> :
