@@ -52,7 +52,7 @@ export default function StudentPrograms({user,domains,enrollments,isAdmin=false,
  };
  const createChallenge=async e=>{
   e.preventDefault();if(!isAdmin)return;
-  const payload={...challengeForm,title:challengeForm.title.trim(),description:challengeForm.description.trim(),instructions:challengeForm.instructions.trim(),xp_reward:Number(challengeForm.xp_reward),created_by:user.id};
+  const payload={...challengeForm,title:challengeForm.title.trim(),description:challengeForm.description.trim(),instructions:challengeForm.instructions.trim(),xp_reward:Number(challengeForm.xp_reward),published:true,created_by:user.id};
   if(payload.title.length<5||payload.description.length<20||payload.instructions.length<20){onNotice('Complétez le titre, la description et les consignes.');return;}
   setBusy(true);const {error}=await supabase.from('weekly_challenges').insert(payload);
   if(error)onNotice('Création impossible : '+error.message);else{onNotice('Défi hebdomadaire créé.');setChallengeForm(v=>({...v,title:'',description:'',instructions:''}));await load();}
