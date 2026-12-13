@@ -73,3 +73,29 @@
 @media(max-width:520px){.course-month{width:100%}.tutor-input{align-items:stretch}.lesson-actions{align-items:flex-start;flex-direction:column}}
 
 .admin-help{line-height:1.6;margin:0 0 20px}.admin-message-panel{margin-top:22px}.student-inbox{margin-top:38px;border-top:1px solid #e7e9e2;padding-top:24px}.student-inbox-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}.student-inbox-heading h2{display:flex;align-items:center;gap:10px;margin:0;font-size:21px}.student-inbox-heading span{color:#77847b;font-size:13px}.student-message{background:#fffefa;border:1px solid #e8ebe4;border-radius:8px;padding:16px;margin:12px 0}.student-message>div{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.student-message strong{color:#29483a}.student-message small{color:#879088}.student-message p{white-space:pre-wrap;line-height:1.6;color:#526158;margin:12px 0 0}
+
+/* Student community, groups, chat and profile photo */
+.community-panel{margin-top:38px;padding:25px;background:#f5f7f2;border:1px solid #e3e9df;border-radius:9px}
+.community-title h2{display:flex;align-items:center;gap:10px;font:500 25px 'Playfair Display';margin:9px 0;color:#294536}
+.community-title p{font-size:12px;color:#788179;line-height:1.6}
+.profile-photo-row{display:flex;align-items:center;gap:15px;padding:18px 0;border-top:1px solid #e1e7de;border-bottom:1px solid #e1e7de;margin:20px 0}
+.profile-avatar{width:66px;height:66px;border-radius:50%;overflow:hidden;background:#e3ece1;display:grid;place-items:center;color:#315744;font-size:24px;font-weight:700}
+.profile-avatar img{width:100%;height:100%;object-fit:cover}
+.profile-photo-row strong,.profile-photo-row small{display:block}.profile-photo-row small{font-size:10px;color:#849087;margin:4px 0 8px}
+.avatar-upload{display:inline-flex;align-items:center;gap:7px;color:#315744;font-size:11px;font-weight:700;cursor:pointer}.avatar-upload input{display:none}
+.community-toolbar{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:20px 0}
+.community-toolbar label,.create-group-form label{display:grid;gap:7px;color:#526057;font-size:11px;font-weight:700}
+.community-toolbar select,.create-group-form input,.create-group-form textarea,.group-chat-form input{padding:11px;border:1px solid #dce4d9;border-radius:5px;background:#fffefa;color:#344b3c;font:13px 'DM Sans';min-width:0}
+.create-group-form{display:grid;gap:12px;padding:16px;background:#fffefa;border:1px solid #e3e9df;border-radius:7px;margin-bottom:18px}
+.create-group-form textarea{resize:vertical}
+.community-layout{display:grid;grid-template-columns:minmax(220px,.8fr) minmax(0,1.2fr);gap:15px}
+.group-list,.group-chat{background:#fffefa;border:1px solid #e5e9e1;border-radius:7px;padding:15px;min-width:0}
+.group-list h3,.group-chat h3{display:flex;align-items:center;gap:8px;font-size:13px;color:#365342;margin:0 0 13px}
+.group-card{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:11px 0;border-top:1px solid #edf0ea}
+.group-open{border:0;background:transparent;text-align:left;min-width:0;color:#344b3c}.group-open strong,.group-open small{display:block}.group-open small{font-size:10px;color:#879188;margin-top:4px;overflow-wrap:anywhere}
+.join-group{border:1px solid #d9e3d7;background:#f2f6ef;color:#365342;border-radius:5px;padding:7px 9px;font-size:10px;white-space:nowrap}
+.group-chat{display:flex;flex-direction:column;min-height:310px}.group-members{font-size:10px;color:#879188;margin:-6px 0 10px}
+.group-message-list{flex:1;max-height:330px;overflow:auto;display:grid;align-content:start;gap:9px;padding:5px 0 12px}
+.group-message{padding:10px 12px;background:#f4f6f1;border-radius:7px;max-width:90%;font-size:12px}.group-message.mine{margin-left:auto;background:#e8f0e5}.group-message strong{font-size:10px;color:#365342}.group-message p{margin:5px 0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}.group-message small{font-size:9px;color:#89928a}
+.group-chat-form{display:flex;gap:8px;border-top:1px solid #e8ece5;padding-top:12px}.group-chat-form input{flex:1}.group-chat-form button{min-width:44px;justify-content:center}
+@media(max-width:760px){.community-layout{grid-template-columns:1fr}.community-panel{padding:16px}.community-toolbar{align-items:stretch;flex-direction:column}.community-toolbar .primary-btn{justify-content:center}}
