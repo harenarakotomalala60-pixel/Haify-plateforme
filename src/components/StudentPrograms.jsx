@@ -94,7 +94,7 @@ export default function StudentPrograms({user,domains,enrollments,isAdmin=false,
   setBusy(false);
  };
  const setRequestStatus=async(request,status)=>{
-  const {error}=await supabase.from('mentor_requests').update({status}).eq('id',request.id);
+  const {error}=await supabase.rpc('student_update_mentor_request_status',{p_request_id:request.id,p_status:status});
   if(error)onNotice('Mise à jour impossible : '+error.message);else{onNotice('Demande mise à jour.');await load();}
  };
  const sendMentorMessage=async e=>{
