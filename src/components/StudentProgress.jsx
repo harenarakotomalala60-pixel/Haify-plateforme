@@ -2,7 +2,7 @@ import React,{useEffect,useState} from 'react';
 import {supabase} from '../lib/supabase';
 import {Award,BookOpenCheck,RefreshCw,Printer} from 'lucide-react';
 
-export default function StudentProgress({user,domains,onNotice}){
+export default function StudentProgress({user,domains,onNotice,onContinue}){
  const [lessons,setLessons]=useState([]),[done,setDone]=useState([]),[assessments,setAssessments]=useState([]),[attempts,setAttempts]=useState([]),[busy,setBusy]=useState(true);
  const load=async()=>{
   if(!user)return;setBusy(true);
@@ -27,11 +27,11 @@ export default function StudentProgress({user,domains,onNotice}){
  };
  return <section className="student-progress"><div className="student-progress-head"><div><div className="eyebrow">MES ACQUIS</div><h2><BookOpenCheck size={20}/> Progression et certificats</h2></div><button className="secondary-tool-btn" onClick={load} disabled={busy}><RefreshCw size={15}/> Actualiser</button></div>
  {busy?<p className="empty-state">Chargement de votre progression…</p>:domains.map(domain=>{
-  const list=lessons.filter(l=>l.domain_slug===domain.slug),count=list.filter(l=>completed.has(l.id)).length,percent=list.length?Math.round(count/list.length*100):0;
+  const list=lessons.filter(l=>l.domain_slug===domain.slug),count=list.filter(l=>completed.has(l.id)).length,percent=list.length?Math.round(count/list.length*100):0,nextLesson=list.find(l=>!completed.has(l.id));
   const finals=assessments.filter(a=>a.domain_slug===domain.slug&&a.kind==='final');
   const passed=finals.length>0&&finals.some(a=>latest.get(a.id)?.passed===true);
   const certified=list.length>0&&count===list.length&&passed;
-  return <article className="student-progress-card" key={domain.slug}><div><strong>{domain.name}</strong><small>{count} / {list.length} leçons terminées · {percent}%</small></div><div className="admin-progress-track"><i style={{width:percent+'%'}}/></div>{certified?<button className="primary-btn" onClick={()=>printCertificate(domain)}><Award size={16}/> Imprimer le certificat</button>:<small className="certificate-hint">{list.length===0?'Contenu en cours de préparation':!passed?'Réussissez l’évaluation finale pour obtenir le certificat':'Terminez toutes les leçons pour débloquer le certificat.'}</small>}</article>;
+  return <article className="student-progress-card" key={domain.slug}><div><strong>{domain.name}</strong><small>{count} / {list.length} leçons terminées · {percent}%</small></div><div className="admin-progress-track"><i style={{width:percent+'%'}}/></div>{nextLesson&&count>0&&<small className="certificate-hint">Prochaine étape conseillée : {nextLesson.title}</small>}{onContinue&&list.length>0&&<button className="secondary-tool-btn" onClick={()=>onContinue(domain)}>Continuer le parcours <span aria-hidden="true">→</span></button>}{certified?<button className="primary-btn" onClick={()=>printCertificate(domain)}><Award size={16}/> Imprimer le certificat</button>:<small className="certificate-hint">{list.length===0?'Contenu en cours de préparation':!passed?'Réussissez l’évaluation finale pour obtenir le certificat':'Terminez toutes les leçons pour débloquer le certificat.'}</small>}</article>;
  })}
  <p className="certificate-footnote">Le certificat est proposé uniquement lorsque la base confirme toutes les leçons terminées et une évaluation finale réussie.</p></section>;
 }
