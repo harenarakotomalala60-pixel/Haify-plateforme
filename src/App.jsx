@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { BookOpen, GraduationCap, Menu, X, ArrowRight, CheckCircle2, Globe2, BrainCircuit, Clock3, Sparkles, LogOut, UserCircle2, Bot, Send, ChevronLeft, LockKeyhole, ShieldCheck } from 'lucide-react';
 import { supabase, isSupabaseConfigured } from './lib/supabase';
 import AdminWorkspace from './components/AdminWorkspace.jsx';
