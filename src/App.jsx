@@ -17,6 +17,7 @@ const initialDomains = [
   { slug: 'langues', name: 'Langues', category: 'COMMUNICATION', description: 'Progressez en expression, compréhension et communication.', icon: '文', color: 'lavender' },
   { slug: 'sciences', name: 'Sciences', category: 'CONNAISSANCES', description: 'Explorez les principes scientifiques et leur application dans la vie réelle.', icon: '⚛', color: 'blue' },
   { slug: 'developpement-personnel', name: 'Développement personnel', category: 'AUTONOMIE', description: 'Renforcez votre méthode de travail, votre responsabilité et votre autonomie.', icon: '✳', color: 'rose' }
+  ,{ slug: 'musique', name: 'Musique : guitare & piano', category: 'ARTS & MUSIQUE', description: 'Apprenez la guitare et le piano progressivement : rythme, accords, lecture, mélodie et pratique.', icon: '♫', color: 'peach' }
 ];
 
 function App() {
