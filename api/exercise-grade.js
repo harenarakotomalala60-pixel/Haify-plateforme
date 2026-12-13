@@ -46,11 +46,11 @@ export default async function handler(req, res) {
     if (lessonError || !lesson) return send(res, 404, { error: "Leçon introuvable." });
 
     const content = String(lesson.content_md || "");
-    const exerciseMatch = content.match(/^##\\s+Exercice(?:\\s+pratique)?\\s*\\n([\\s\\S]*?)(?=^##\\s|$)/im);
-    const correctionMatch = content.match(/^##\\s+Corrigé(?:\\s+détaillé)?\\s*\\n([\\s\\S]*?)(?=^##\\s|$)/im);
-    const verificationMatch = content.match(/^##\\s+Vérification des acquis\\s*\\n([\\s\\S]*?)(?=^##\\s|$)/im);
+    const exerciseMatch = content.match(/^##\s+Exercice(?:\s+pratique)?\s*\n([\s\\S]*?)(?=^##\s|$)/im);
+    const correctionMatch = content.match(/^##\s+Corrigé(?:\s+détaillé)?\s*\n([\s\\S]*?)(?=^##\s|$)/im);
+    const verificationMatch = content.match(/^##\s+Vérification des acquis\s*\n([\s\\S]*?)(?=^##\s|$)/im);
     const exercise = exerciseMatch?.[1]?.trim() || "";
-    const reference = [correctionMatch?.[1], verificationMatch?.[1]].filter(Boolean).join("\\n\\n");
+    const reference = [correctionMatch?.[1], verificationMatch?.[1]].filter(Boolean).join("\n\n");
     if (!exercise) return send(res, 404, { error: "Cette leçon ne contient pas encore d'exercice interactif." });
     if (!reference) return send(res, 503, { error: "Le corrigé de référence de cet exercice n'est pas encore disponible. L'équipe HAIFY doit compléter cette leçon." });
 
@@ -100,7 +100,7 @@ ${answer}`;
     const result = await response.json();
     const raw = result?.choices?.[0]?.message?.content;
     let grade;
-    try { grade = JSON.parse(String(raw || "").replace(/^```(?:json)?\\s*|\\s*```$/g, "")); }
+    try { grade = JSON.parse(String(raw || "").replace(/^```(?:json)?\s*|\s*```$/g, "")); }
     catch { return send(res, 502, { error: "Le correcteur IA a renvoyé une réponse inexploitable. Réessayez." }); }
     const score = Number(grade.score);
     if (!Number.isFinite(score) || score < 0 || score > 100 || typeof grade.feedback !== "string") {
