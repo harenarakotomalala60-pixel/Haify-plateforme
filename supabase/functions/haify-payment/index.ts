@@ -53,13 +53,19 @@ Deno.serve(async (req) => {
     const reference = String(event.merchantPaymentReference || "");
     const token = String(event.notificationToken || "");
     const { data: order } = await admin.from("payment_orders").select("*").eq("reference", reference).maybeSingle();
-    if (!order || !token || token !== order.notification_token || Number(event.amount) !== order.amount_mga || event.currency !== "MGA") {
+    // The callback can arrive very quickly, before the checkout request saves
+    // notification_token. The signed callback itself is authentic; bind its token
+    // to this order on first receipt, then require an exact match thereafter.
+    if (!order || !token || (order.notification_token && token !== order.notification_token)
+      || Number(event.amount) !== order.amount_mga || event.currency !== "MGA"
+      || event.paymentMethod !== order.payment_method) {
       return json({ error: "Notification non reconnue." }, 403);
     }
-    if (order.status === "success") return json({ received: true });
+    if (order.status === "success" || order.status === "failed") return json({ received: true });
     if (event.paymentStatus === "SUCCESS") {
       const { error: updateError } = await admin.from("payment_orders").update({
-        status: "success", papi_payment_reference: String(event.paymentReference || ""),
+        status: "success", notification_token: order.notification_token || token,
+        papi_payment_reference: String(event.paymentReference || ""),
         fee_mga: Number(event.fee) || 0, paid_at: new Date().toISOString(),
       }).eq("id", order.id);
       if (updateError) return json({ error: "Mise à jour du paiement impossible." }, 500);
@@ -68,7 +74,12 @@ Deno.serve(async (req) => {
       }, { onConflict: "user_id,domain_slug" });
       if (enrollError) return json({ error: "Paiement reçu, activation à vérifier." }, 500);
     } else if (event.paymentStatus === "FAILED") {
-      await admin.from("payment_orders").update({ status: "failed" }).eq("id", order.id);
+      const { error: updateError } = await admin.from("payment_orders").update({
+        status: "failed", notification_token: order.notification_token || token,
+      }).eq("id", order.id);
+      if (updateError) return json({ error: "Mise à jour du paiement impossible." }, 500);
+      await admin.from("enrollments").update({ status: "cancelled", updated_at: new Date().toISOString() })
+        .eq("user_id", order.user_id).eq("domain_slug", order.domain_slug);
     }
     return json({ received: true });
   }
