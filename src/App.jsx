@@ -20,6 +20,7 @@ function App() {
   const [user, setUser] = useState(null);
   const [domains, setDomains] = useState(initialDomains);
   const [enrollments, setEnrollments] = useState([]);
+  const [studentMessages, setStudentMessages] = useState([]);
   const [authOpen, setAuthOpen] = useState(false);
   const [authMode, setAuthMode] = useState('login');
   const [fullName, setFullName] = useState('');
@@ -64,6 +65,15 @@ function App() {
       .then(({ data, error }) => {
         if (error) setNotice('Impossible de charger vos inscriptions : ' + error.message);
         else setEnrollments(data || []);
+      });
+  }, [user]);
+
+  useEffect(() => {
+    if (!supabase || !user) { setStudentMessages([]); return; }
+    supabase.from('student_messages').select('id,title,body,created_at,read_at').order('created_at', { ascending: false }).limit(50)
+      .then(({ data, error }) => {
+        if (error) console.error('Chargement des messages:', error.message);
+        else setStudentMessages(data || []);
       });
   }, [user]);
 
@@ -204,7 +214,7 @@ function App() {
     {active === 'Administration' && isAdmin && <AdminWorkspace onNotice={setNotice}/>}
     {active === 'À propos' && <main className="page-main about-page"><div className="eyebrow">NOTRE VISION</div><h1>Devenir <em>autonome</em> par le savoir.</h1><p className="about-lead">HAIFY est un projet éducatif qui veut rendre l’apprentissage plus accessible, plus clair et plus utile au quotidien.</p><div className="about-values"><div><BrainCircuit/><h3>Comprendre</h3><p>Construire des connaissances solides plutôt que mémoriser sans comprendre.</p></div><div><BookOpen/><h3>Pratiquer</h3><p>Apprendre en faisant, grâce aux exercices et aux mises en situation.</p></div><div><GraduationCap/><h3>Progresser</h3><p>Avancer étape par étape et mesurer les acquis à la fin du parcours.</p></div></div></main>}
 
-    {active === 'Mon espace' && <main className="page-main account-page"><div className="page-intro"><div className="eyebrow">ESPACE PERSONNEL</div><h1>Bienvenue <em>{user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'sur HAIFY'}.</em></h1><p>{user?.email}</p></div><h2>Mes inscriptions</h2>{enrollments.length ? <div className="enrollment-list">{enrollments.map(item => { const domain = domains.find(d => d.slug === item.domain_slug); return <div className="enrollment-item" key={item.id || item.domain_slug}><strong>{domain?.name || item.domain_slug}</strong><span>{statusLabel(item.status)}</span></div>; })}</div> : <p className="empty-state">Vous n’avez pas encore demandé d’inscription. Explorez les domaines pour commencer.</p>}<button className="primary-btn" onClick={() => go('Formations')}>Explorer les domaines <ArrowRight size={17}/></button></main>}
+    {active === 'Mon espace' && <main className="page-main account-page"><div className="page-intro"><div className="eyebrow">ESPACE PERSONNEL</div><h1>Bienvenue <em>{user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'sur HAIFY'}.</em></h1><p>{user?.email}</p></div><h2>Mes inscriptions</h2>{enrollments.length ? <div className="enrollment-list">{enrollments.map(item => { const domain = domains.find(d => d.slug === item.domain_slug); return <div className="enrollment-item" key={item.id || item.domain_slug}><strong>{domain?.name || item.domain_slug}</strong><span>{statusLabel(item.status)}</span></div>; })}</div> : <p className="empty-state">Vous n’avez pas encore demandé d’inscription. Explorez les domaines pour commencer.</p>}<button className="primary-btn" onClick={() => go('Formations')}>Explorer les domaines <ArrowRight size={17}/></button><section className="student-inbox"><div className="student-inbox-heading"><h2><Mail size={19}/> Messages de HAIFY</h2><span>{studentMessages.length} message(s)</span></div>{studentMessages.length ? studentMessages.map(message => <article className="student-message" key={message.id}><div><strong>{message.title}</strong><small>{new Date(message.created_at).toLocaleString('fr-FR')}</small></div><p>{message.body}</p></article>) : <p className="empty-state">Vous n’avez pas encore reçu de message.</p>}</section></main>}
 
     <footer className="footer"><div className="footer-brand"><span className="brand-mark">H</span><span>HAIFY<span className="brand-dot">.</span></span></div><p>Apprendre autrement. Construire demain.</p><p style={{marginTop:10}}><a href="mailto:harenarakotomalala60@gmail.com?subject=Assistance%20HAIFY" style={{display:"inline-flex",alignItems:"center",gap:8,color:"inherit",textDecoration:"underline"}}><Mail size={15}/> Assistance : harenarakotomalala60@gmail.com</a></p><div className="footer-meta"><span>© 2026 HAIFY</span><span><Globe2 size={14}/> Français</span><span><Clock3 size={14}/> Parcours de 6 mois</span></div></footer>
 
