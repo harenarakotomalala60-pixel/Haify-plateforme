@@ -237,6 +237,86 @@ function App() {
 }
 
 
+
+function splitLessonContent(content) {
+  const sections = String(content || "").split(/(?=^##\\s)/m);
+  const visible = [];
+  let exercise = "";
+  for (const section of sections) {
+    const lines = section.split("\\n");
+    const heading = (lines[0] || "").replace(/^##\\s*/, "").trim().toLowerCase();
+    const body = lines.slice(1).join("\\n").trim();
+    if (heading.startsWith("exercice")) exercise = body;
+    else if (!heading.startsWith("corrigé") && !heading.startsWith("correction") && !heading.startsWith("vérification des acquis") && section.trim()) visible.push(section.trim());
+  }
+  return { visible: visible.join("\\n\\n"), exercise };
+}
+
+function renderLessonText(content) {
+  return String(content || "").split("\\n").map((line, i) =>
+    line.startsWith("## ") ? <h3 key={i}>{line.slice(3)}</h3> :
+    line.startsWith("**") ? <p key={i}><strong>{line.replaceAll("**", "")}</strong></p> :
+    line ? <p key={i}>{line}</p> : null
+  );
+}
+
+function LessonExercise({domain, lesson, onNotice}) {
+  const [answer, setAnswer] = useState("");
+  const [grade, setGrade] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const parts = splitLessonContent(lesson?.content_md || "");
+  const submit = async (e) => {
+    e.preventDefault();
+    if (!answer.trim() || busy) return;
+    setBusy(true); setGrade(null);
+    try {
+      const {data: sessionData, error: sessionError} = await supabase.auth.getSession();
+      if (sessionError) throw sessionError;
+      const token = sessionData?.session?.access_token;
+      if (!token) throw new Error("Reconnectez-vous pour faire corriger votre réponse.");
+      const response = await fetch("/api/exercise-grade", {
+        method: "POST",
+        headers: {"Content-Type": "application/json", "Authorization": "Bearer " + token},
+        body: JSON.stringify({domain_slug: domain.slug, lesson_id: lesson.id, answer})
+      });
+      const data = await response.json();
+      if (!response.ok || data.error) throw new Error(data.error || "Correction impossible.");
+      setGrade(data);
+    } catch (err) {
+      onNotice("Correction IA impossible : " + err.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  if (!parts.exercise) return <p className="certificate-hint">Cet exercice interactif n’est pas encore renseigné pour cette leçon.</p>;
+  return <section style={{margin:"24px 0",padding:22,border:"1px solid #dce8df",borderRadius:18,background:"#f7fbf8"}}>
+    <div className="eyebrow">À TOI DE JOUER</div>
+    <h3>Exercice pratique</h3>
+    <p style={{whiteSpace:"pre-wrap"}}>{parts.exercise}</p>
+    <form onSubmit={submit}>
+      <label style={{display:"block",fontWeight:700,margin:"14px 0 8px"}}>Ta réponse</label>
+      <textarea required minLength={2} maxLength={6000} rows={6} value={answer}
+        onChange={e=>{setAnswer(e.target.value);setGrade(null);}}
+        placeholder="Écris ta réponse ici avec tes propres mots…"
+        style={{width:"100%",padding:14,border:"1px solid #cbd9ce",borderRadius:12,font:"inherit",resize:"vertical",boxSizing:"border-box"}} />
+      <button className="primary-btn" disabled={busy || !answer.trim()} style={{marginTop:12}}>
+        {busy ? "L’IA corrige ta réponse…" : "Soumettre à la correction IA"}
+      </button>
+    </form>
+    {grade && <div style={{marginTop:18,padding:18,borderRadius:14,background:"#fff",border:"1px solid #dce8df"}}>
+      <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:12,flexWrap:"wrap"}}>
+        <h3 style={{margin:0}}>Résultat de la correction IA</h3>
+        <strong style={{fontSize:24,color:"#245b3b"}}>{grade.score}/100</strong>
+      </div>
+      <p><strong>{grade.verdict}</strong></p>
+      <p style={{whiteSpace:"pre-wrap"}}>{grade.feedback}</p>
+      {grade.strengths?.length > 0 && <><strong>Points réussis</strong><ul>{grade.strengths.map((v,i)=><li key={i}>{v}</li>)}</ul></>}
+      {grade.improvements?.length > 0 && <><strong>À améliorer</strong><ul>{grade.improvements.map((v,i)=><li key={i}>{v}</li>)}</ul></>}
+      <details style={{marginTop:12}}><summary style={{cursor:"pointer",fontWeight:700}}>Voir une réponse ou démarche possible</summary><p style={{whiteSpace:"pre-wrap"}}>{grade.model_answer}</p></details>
+    </div>}
+  </section>;
+}
+
 function CourseWorkspace({domain,user,isAdmin=false,onNotice,onLogin}) {
   const [lessons,setLessons]=useState([]);
   const [assessments,setAssessments]=useState([]);
@@ -303,7 +383,7 @@ function CourseWorkspace({domain,user,isAdmin=false,onNotice,onLogin}) {
   if(!user)return <div className="course-locked"><LockKeyhole/><h2>Connexion requise</h2><button className="primary-btn" onClick={onLogin}>Se connecter</button></div>;
   if(!lessons.length)return <div className="course-locked"><LockKeyhole/><h2>{isAdmin?'Chargement du parcours administrateur':'Parcours verrouillé'}</h2><p>{isAdmin?'Le contenu du cours est en cours de chargement.':'Les leçons sont réservées aux membres ayant un abonnement actif. Choisissez un domaine et suivez les étapes d’inscription pour commencer.'}</p></div>;
   if(exam)return <section className="exam-panel"><button className="text-btn" onClick={()=>{setExam(null);setGrade(null);}}>Retour au parcours</button><h2>{exam.title}</h2>{!grade?<form className="exam-form" onSubmit={submitExam}>{exam.questions.map((q,i)=><label className="exam-question" key={i}><strong>{i+1}. {q.question}</strong><textarea required rows={3} value={answers[i]||''} onChange={e=>setAnswers(v=>v.map((x,j)=>i===j?e.target.value:x))} placeholder="Votre réponse…"/></label>)}<button className="primary-btn" disabled={busy}>{busy?'Correction…':'Envoyer ma copie pour correction'}</button></form>:<div className="exam-result">{grade.status==='pending_review'?<><h3>Copie transmise à l’équipe pédagogique</h3><p>{grade.overall_feedback}</p><p className="certificate-hint">Votre note n’est pas encore disponible. Elle sera affichée ici après correction par un administrateur HAIFY.</p></>:<><h3>{Math.round(grade.score)} / 100 — {grade.passed?'Réussi':'À retravailler'}</h3><p>{grade.overall_feedback}</p>{(grade.corrections||[]).map((c,i)=><div className="exam-correction" key={i}><strong>{c.question}</strong><p>{c.feedback}</p><small>{c.expected_answer}</small></div>)}</>}</div>}</section>;
-  return <div className="course-layout"><aside className="course-sidebar"><div className="course-progress"><strong>{completed.length} / {lessons.length}</strong><span>leçons terminées</span><div className="progress-line"><i style={{width:(completed.length/lessons.length*100)+'%'}}/></div></div>{[1,2,3,4,5,6].map(m=><div className="course-month" key={m}><h3>Mois {m}</h3>{lessons.filter(l=>l.position>=([1,4,7,10,13,15][m-1])&&l.position<=([3,6,9,12,14,16][m-1])).map(l=><button key={l.id} className={selected?.id===l.id?'lesson-nav selected':'lesson-nav'} onClick={()=>{setSelected(l);setMessages([]);}}><span>{completed.includes(l.id)?'✓':l.position+'.'}</span>{l.title}</button>)}</div>)}<div className="course-exams"><h3>Évaluations</h3>{assessments.map(a=><button key={a.id} onClick={()=>{setExam(a);setAnswers(a.questions.map(()=>''));setGrade(null);setSelected(null);}}>{a.kind==='final'?'Examen final':'Mois '+a.month_number}</button>)}</div></aside><section className="lesson-workspace">{!selected?<div className="lesson-empty"><BookOpen size={34}/><h2>Choisissez une leçon</h2><p>Votre cours et les exercices apparaîtront ici.</p></div>:<><div className="lesson-heading"><div className="eyebrow">LEÇON {selected.position} / 16</div><h2>{selected.title}</h2><p>{selected.summary}</p></div><article className="lesson-content">{selected.content_md.split('\n').map((line,i)=>line.startsWith('## ')?<h3 key={i}>{line.slice(3)}</h3>:line.startsWith('**')?<p key={i}><strong>{line.replaceAll('**','')}</strong></p>:line?<p key={i}>{line}</p>:null)}</article><button className="primary-btn" onClick={markDone} disabled={completed.includes(selected.id)}>{completed.includes(selected.id)?'Leçon terminée ✓':'Marquer comme terminée'}</button><section className="tutor-panel"><div className="tutor-title"><Bot/><div><h3>Tuteur IA HAIFY</h3><p>{isAdmin?'Accès administrateur · demandes illimitées':`${remaining} demandes restantes aujourd’hui`}</p></div></div><div className="chat-history">{messages.length===0?<p>Demandez une autre explication ou de l’aide sur l’exercice.</p>:messages.map((m,i)=><div className={'chat-message '+m.role} key={i}><strong>{m.role==='assistant'?'HAIFY IA':'Vous'}</strong><p>{m.content}</p></div>)}{busy&&<p>Le tuteur prépare sa réponse…</p>}</div><form className="tutor-input" onSubmit={ask}><input value={question} onChange={e=>setQuestion(e.target.value)} maxLength={2000} placeholder="Posez une question…" disabled={busy}/><button className="primary-btn" disabled={busy||!question.trim()}><Send size={16}/></button></form></section></>}</section></div>;
+  return <div className="course-layout"><aside className="course-sidebar"><div className="course-progress"><strong>{completed.length} / {lessons.length}</strong><span>leçons terminées</span><div className="progress-line"><i style={{width:(completed.length/lessons.length*100)+'%'}}/></div></div>{[1,2,3,4,5,6].map(m=><div className="course-month" key={m}><h3>Mois {m}</h3>{lessons.filter(l=>l.position>=([1,4,7,10,13,15][m-1])&&l.position<=([3,6,9,12,14,16][m-1])).map(l=><button key={l.id} className={selected?.id===l.id?'lesson-nav selected':'lesson-nav'} onClick={()=>{setSelected(l);setMessages([]);}}><span>{completed.includes(l.id)?'✓':l.position+'.'}</span>{l.title}</button>)}</div>)}<div className="course-exams"><h3>Évaluations</h3>{assessments.map(a=><button key={a.id} onClick={()=>{setExam(a);setAnswers(a.questions.map(()=>''));setGrade(null);setSelected(null);}}>{a.kind==='final'?'Examen final':'Mois '+a.month_number}</button>)}</div></aside><section className="lesson-workspace">{!selected?<div className="lesson-empty"><BookOpen size={34}/><h2>Choisissez une leçon</h2><p>Votre cours et les exercices apparaîtront ici.</p></div>:<><div className="lesson-heading"><div className="eyebrow">LEÇON {selected.position} / 16</div><h2>{selected.title}</h2><p>{selected.summary}</p></div><article className="lesson-content">{renderLessonText(splitLessonContent(selected.content_md).visible)}</article><LessonExercise key={selected.id} domain={domain} lesson={selected} onNotice={onNotice}/><button className="primary-btn" onClick={markDone} disabled={completed.includes(selected.id)}>{completed.includes(selected.id)?'Leçon terminée ✓':'Marquer comme terminée'}</button><section className="tutor-panel"><div className="tutor-title"><Bot/><div><h3>Tuteur IA HAIFY</h3><p>{isAdmin?'Accès administrateur · demandes illimitées':`${remaining} demandes restantes aujourd’hui`}</p></div></div><div className="chat-history">{messages.length===0?<p>Demandez une autre explication ou de l’aide sur l’exercice.</p>:messages.map((m,i)=><div className={'chat-message '+m.role} key={i}><strong>{m.role==='assistant'?'HAIFY IA':'Vous'}</strong><p>{m.content}</p></div>)}{busy&&<p>Le tuteur prépare sa réponse…</p>}</div><form className="tutor-input" onSubmit={ask}><input value={question} onChange={e=>setQuestion(e.target.value)} maxLength={2000} placeholder="Posez une question…" disabled={busy}/><button className="primary-btn" disabled={busy||!question.trim()}><Send size={16}/></button></form></section></>}</section></div>;
 }
 
 function DomainCard({ domain, onClick }) {
