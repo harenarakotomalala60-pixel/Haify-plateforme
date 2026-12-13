@@ -6,3 +6,5 @@
 .admin-publish-toggle{display:flex!important;align-items:center;gap:9px!important}
 .admin-publish-toggle input{width:auto}
 .admin-table td{overflow-wrap:anywhere}
+
+.admin-callout{margin-top:20px;padding:16px 18px;border:1px solid #d9e5d9;border-left:4px solid #426b50;border-radius:6px;background:#f5f8f2;color:#30483a}.admin-callout p{margin:7px 0 0;color:#64736a;font-size:13px;line-height:1.6}.admin-panel .status-pill{font-size:11px;border-radius:20px;padding:6px 10px;background:#f1eee4;color:#80643c}.admin-panel>p{color:#748078;font-size:13px;line-height:1.6;margin:0 0 18px}.admin-panel .admin-metric-grid{margin:18px 0}
