@@ -15,7 +15,8 @@ export default async function handler(req, res) {
 
   const url = process.env.VITE_SUPABASE_URL;
   const key = process.env.VITE_SUPABASE_ANON_KEY;
-  const oidc = process.env.VERCEL_OIDC_TOKEN;
+  // Vercel Functions expose the short-lived OIDC token on the incoming request header.
+  const oidc = req.headers["x-vercel-oidc-token"] || process.env.VERCEL_OIDC_TOKEN;
   if (!url || !key || !oidc) return send(res, 503, { error: "Le correcteur IA n'est pas configuré sur ce déploiement." });
 
   const supabase = createClient(url, key, {
