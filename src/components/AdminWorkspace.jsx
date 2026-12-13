@@ -13,6 +13,8 @@ export default function AdminWorkspace({ onNotice }) {
   const [reports, setReports] = useState([]);
   const [courseLessons, setCourseLessons] = useState([]);
   const [auditRows, setAuditRows] = useState([]);
+  const [pendingAttempts, setPendingAttempts] = useState([]);
+  const [examReviewDrafts, setExamReviewDrafts] = useState({});
   const [lessonDraft, setLessonDraft] = useState({id:null,domain_slug:'informatique',title:'',summary:'',content_md:'',position:1,published:false});
   const [busy, setBusy] = useState(false);
   const [updating, setUpdating] = useState('');
@@ -25,13 +27,14 @@ export default function AdminWorkspace({ onNotice }) {
 
   const load = useCallback(async () => {
     setBusy(true);
-    const [enrollmentResult, progressResult, domainResult, reportResult, lessonResult, auditResult] = await Promise.all([
+    const [enrollmentResult, progressResult, domainResult, reportResult, lessonResult, auditResult, attemptResult] = await Promise.all([
       supabase.rpc('admin_list_enrollments'),
       supabase.rpc('admin_list_learning_progress'),
       supabase.from('domains').select('slug,title').order('title'),
       supabase.from('student_message_reports').select('id,reporter_id,group_id,message_id,reason,status,created_at').order('created_at',{ascending:false}).limit(200),
       supabase.from('lessons').select('id,domain_slug,title,summary,content_md,position,published').order('domain_slug').order('position'),
-      supabase.from('admin_audit_log').select('id,admin_id,action,target_type,target_id,details,created_at').order('created_at',{ascending:false}).limit(100)
+      supabase.from('admin_audit_log').select('id,admin_id,action,target_type,target_id,details,created_at').order('created_at',{ascending:false}).limit(100),
+      supabase.from('assessment_attempts').select('id,user_id,assessment_id,answers,submitted_at,assessments(title,domain_slug)').eq('grading_status','pending').order('submitted_at',{ascending:true}).limit(100)
     ]);
     if (enrollmentResult.error) onNotice('Chargement des inscriptions impossible : ' + enrollmentResult.error.message);
     else setRows(enrollmentResult.data || []);
@@ -42,6 +45,7 @@ export default function AdminWorkspace({ onNotice }) {
     else setReports(reportResult.data || []);
     if (lessonResult.error) onNotice('Chargement des leçons impossible : '+lessonResult.error.message); else setCourseLessons(lessonResult.data||[]);
     if (auditResult.error) onNotice('Chargement du journal impossible : '+auditResult.error.message); else setAuditRows(auditResult.data||[]);
+    if (attemptResult.error) onNotice('Chargement des copies à corriger impossible : '+attemptResult.error.message); else setPendingAttempts(attemptResult.data||[]);
     setBusy(false);
   }, [onNotice]);
 
@@ -75,6 +79,16 @@ export default function AdminWorkspace({ onNotice }) {
     await supabase.from('admin_audit_log').insert({admin_id:user.id,action:lessonDraft.id?'lesson_updated':'lesson_created',target_type:'lesson',target_id:data.id,details:{domain_slug:payload.domain_slug,title:payload.title,published:payload.published}});
     setLessonDraft({id:null,domain_slug:payload.domain_slug,title:'',summary:'',content_md:'',position:courseLessons.filter(x=>x.domain_slug===payload.domain_slug).length+1,published:false});
     onNotice('Leçon enregistrée.');load();
+  };
+  const reviewAssessmentAttempt = async attempt => {
+    const draft=examReviewDrafts[attempt.id]||{};
+    const score=Number(draft.score);
+    if(!Number.isFinite(score)||score<0||score>100||(draft.feedback||'').trim().length<10){onNotice('Saisissez une note de 0 à 100 et un commentaire pédagogique.');return;}
+    setUpdating(attempt.id);
+    const {error}=await supabase.rpc('admin_review_assessment_attempt',{p_attempt_id:attempt.id,p_score:score,p_feedback:draft.feedback.trim(),p_corrections:[]});
+    if(error)onNotice('Correction impossible : '+error.message);
+    else{setPendingAttempts(current=>current.filter(item=>item.id!==attempt.id));setExamReviewDrafts(current=>{const next={...current};delete next[attempt.id];return next;});onNotice('Copie corrigée et résultat publié dans la progression de l’apprenant.');}
+    setUpdating('');
   };
   const updateReport = async (report,status) => {
     const {data:{user}} = await supabase.auth.getUser();
@@ -117,6 +131,7 @@ export default function AdminWorkspace({ onNotice }) {
     <div className="admin-tabs" role="tablist" aria-label="Outils d'administration">
       <button className={tab === 'overview' ? 'active' : ''} onClick={() => setTab('overview')}><Activity size={16}/> Vue d’ensemble</button>
       <button className={tab === 'progress' ? 'active' : ''} onClick={() => setTab('progress')}><TrendingUp size={16}/> Suivi des parcours</button>
+      <button className={tab === 'exam-review' ? 'active' : ''} onClick={() => setTab('exam-review')}><BookOpen size={16}/> Copies à corriger ({pendingAttempts.length})</button>
       <button className={tab === 'moderation' ? 'active' : ''} onClick={() => setTab('moderation')}><ShieldCheck size={16}/> Modération ({reports.filter(r=>r.status==='open').length})</button>
       <button className={tab === 'content' ? 'active' : ''} onClick={() => setTab('content')}><BookOpen size={16}/> Cours et leçons</button>
       <button className={tab === 'journal' ? 'active' : ''} onClick={() => setTab('journal')}><Activity size={16}/> Journal admin</button>
@@ -136,6 +151,17 @@ export default function AdminWorkspace({ onNotice }) {
       </div>
       <div className="admin-panel-heading"><div><Activity size={19}/><strong>Rapport d’activité</strong></div><button className="secondary-tool-btn" onClick={exportCsv}><TrendingUp size={15}/> Exporter le suivi CSV</button></div>
       <p className="admin-help">Les indicateurs sont calculés à partir des inscriptions et progressions effectivement renvoyées par Supabase. Ils ne représentent pas des visiteurs uniques ni des revenus encaissés.</p>
+    </section>}
+    {tab === 'exam-review' && <section className="admin-panel">
+      <div className="admin-panel-heading"><div><BookOpen size={19}/><strong>{pendingAttempts.length} copie(s) en attente</strong></div><span className="admin-muted">Correction pédagogique manuelle</span></div>
+      <p className="admin-help">L’équipe HAIFY vérifie chaque réponse avant d’attribuer une note. Une note de 70/100 ou plus valide l’évaluation. Les résultats ne peuvent pas être modifiés par les étudiants.</p>
+      {!pendingAttempts.length?<p className="empty-state">Aucune copie en attente de correction.</p>:pendingAttempts.map(attempt=><article className="exam-review-card" key={attempt.id}>
+        <div><strong>{attempt.assessments?.title||'Évaluation'}</strong><small>{attempt.assessments?.domain_slug||'Domaine'} · Apprenant {attempt.user_id.slice(0,8)}… · {dateLabel(attempt.submitted_at)}</small></div>
+        {(Array.isArray(attempt.answers)?attempt.answers:[]).map((answer,index)=><div className="exam-review-answer" key={index}><strong>{index+1}. {answer.question}</strong><p>{answer.answer}</p></div>)}
+        <label>Note finale /100<input type="number" min="0" max="100" value={examReviewDrafts[attempt.id]?.score??''} onChange={e=>setExamReviewDrafts(v=>({...v,[attempt.id]:{...v[attempt.id],score:e.target.value}}))}/></label>
+        <label>Commentaire pédagogique<textarea rows={4} maxLength={5000} value={examReviewDrafts[attempt.id]?.feedback||''} onChange={e=>setExamReviewDrafts(v=>({...v,[attempt.id]:{...v[attempt.id],feedback:e.target.value}}))} placeholder="Expliquez les points acquis, les erreurs à corriger et les conseils pour progresser…"/></label>
+        <button className="primary-btn" disabled={updating===attempt.id} onClick={()=>reviewAssessmentAttempt(attempt)}>{updating===attempt.id?'Enregistrement…':'Valider la correction'}</button>
+      </article>)}
     </section>}
     {tab === 'progress' && <section className="admin-panel">
       <div className="admin-panel-heading"><div><Activity size={19}/><strong>{progress.length} parcours suivi(s)</strong></div><button className="secondary-tool-btn" onClick={exportCsv}><TrendingUp size={15}/> Exporter CSV</button></div>
