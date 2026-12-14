@@ -3,6 +3,7 @@ import { BookOpen, GraduationCap, Menu, X, ArrowRight, CheckCircle2, Globe2, Bra
 import { supabase, isSupabaseConfigured } from './lib/supabase';
 import AdminWorkspace from './components/AdminWorkspace.jsx';
 import StudentCommunity from './components/StudentCommunity.jsx';
+import SocialHub from './components/SocialHub.jsx';
 import FreeAcademy from './components/FreeAcademy.jsx';
 import PedagogicalTools from './components/PedagogicalTools.jsx';
 import SmartLearningTools from './components/SmartLearningTools.jsx';
@@ -230,7 +231,8 @@ function App() {
     {notice && <div className="notice" role="status">{notice}<button onClick={() => setNotice('')} aria-label="Fermer">×</button></div>}
     {!isSupabaseConfigured && <div className="setup-warning">La connexion à la base de données n’est pas configurée.</div>}
 
-    {active === 'Accueil' && <main>
+    {active === 'Accueil' && user && <SocialHub user={user} onNotice={setNotice} onOpenMessages={() => go('Mon espace')}/>}
+    {active === 'Accueil' && !user && <main>
       <section className="hero">
         <div className="hero-copy">
           <div className="eyebrow"><span></span> LE SAVOIR À LA PORTÉE DE TOUS</div>
