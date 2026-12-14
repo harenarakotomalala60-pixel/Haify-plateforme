@@ -57,7 +57,7 @@ export default function DirectMessages({user,onNotice}) {
   if(file.size>max){onNotice('Fichier trop volumineux. Limite : '+(kind==='video'?25:kind==='audio'?10:12)+' Mo.');return;}
   setBusy(true);
   const ext=(file.name?.split('.').pop()|| (kind==='audio'?'webm':kind==='video'?'mp4':'jpg')).replace(/[^a-z0-9]/gi,'').toLowerCase();
-  const path=user.id+'/messages/'+Date.now()+'-'+Math.random().toString(36).slice(2)+'.'+ext;
+  const path=user.id+'/'+selected.id+'/messages/'+Date.now()+'-'+Math.random().toString(36).slice(2)+'.'+ext;
   const {error:upError}=await supabase.storage.from('haify-private-messages').upload(path,file,{contentType:file.type||undefined,upsert:false});
   if(upError){onNotice('Envoi du fichier impossible : '+upError.message);setBusy(false);return;}
   const storedPath=path;
