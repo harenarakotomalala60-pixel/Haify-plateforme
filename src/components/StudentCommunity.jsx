@@ -76,22 +76,40 @@ export default function StudentCommunity({ user, enrollments, onNotice }) {
   };
 
   const uploadAvatar = async (event) => {
-    const file = event.target.files?.[0];
+    const input = event.target;
+    const file = input.files?.[0];
     if (!file) return;
     if (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 2 * 1024 * 1024) {
-      onNotice('Choisissez une image JPG, PNG ou WebP de 2 Mo maximum.'); event.target.value = ''; return;
+      onNotice('Choisissez une image JPG, PNG ou WebP de 2 Mo maximum.');
+      input.value = '';
+      return;
+    }
+    if (!user?.id || !supabase) {
+      onNotice('Reconnectez-vous pour modifier votre photo de profil.');
+      input.value = '';
+      return;
     }
     setBusy(true);
-    const ext = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg';
-    const path = user.id + '/avatar.' + ext;
-    const { error: uploadError } = await supabase.storage.from('haify-avatars').upload(path, file, { upsert: true, contentType: file.type });
-    if (uploadError) { onNotice('Photo non envoyée : ' + uploadError.message); setBusy(false); return; }
-    const { data } = supabase.storage.from('haify-avatars').getPublicUrl(path);
-    const url = data.publicUrl + '?v=' + Date.now();
-    const { error: profileError } = await supabase.auth.updateUser({ data: { avatar_url: url } });
-    if (profileError) onNotice('Photo envoyée, mais profil non actualisé : ' + profileError.message);
-    else { setAvatarUrl(url); onNotice('Photo de profil mise à jour.'); }
-    setBusy(false); event.target.value = '';
+    try {
+      const ext = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg';
+      const path = user.id + '/avatar.' + ext;
+      const { error: uploadError } = await supabase.storage.from('haify-avatars').upload(path, file, {
+        upsert: true, contentType: file.type, cacheControl: '0'
+      });
+      if (uploadError) throw uploadError;
+      const { data } = supabase.storage.from('haify-avatars').getPublicUrl(path);
+      if (!data?.publicUrl) throw new Error('URL de la photo introuvable.');
+      const url = data.publicUrl + '?v=' + Date.now();
+      const { error: profileError } = await supabase.auth.updateUser({ data: { avatar_url: url } });
+      if (profileError) throw profileError;
+      setAvatarUrl(url);
+      onNotice('Photo de profil mise à jour.');
+    } catch (error) {
+      onNotice('Photo non envoyée : ' + (error?.message || 'erreur inconnue') + '. Vérifiez votre connexion puis réessayez.');
+    } finally {
+      setBusy(false);
+      input.value = '';
+    }
   };
 
   return <section className="community-panel">
