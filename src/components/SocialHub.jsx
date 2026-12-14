@@ -15,7 +15,7 @@ export default function SocialHub({user,onNotice,onOpenMessages}) {
  const [liked,setLiked]=useState({}),[comments,setComments]=useState({}),[commentDraft,setCommentDraft]=useState({}),[expanded,setExpanded]=useState({});
  const name=user?.user_metadata?.full_name||user?.email?.split('@')[0]||'Membre HAIFY';
  const avatar=user?.user_metadata?.avatar_url||'';
- const isFounder=user?.email?.toLowerCase()==='harenarakotomalala60@gmail.com';
+ const isFounder=user?.email?.toLowerCase()==='rakotomalalaharena96@gmail.com';
  const FounderMark=({showTitle=true})=>isFounder?<span className="founder-mark"><BadgeCheck className="verified-blue" size={16} aria-label="Badge HAIFY vérifié"/>{showTitle&&<span className="founder-title">CEO</span>}</span>:null;
 
  const uploadMedia=async file=>{
