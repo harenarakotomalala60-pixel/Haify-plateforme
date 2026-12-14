@@ -1,11 +1,14 @@
-import React,{useCallback,useEffect,useState} from 'react';
+import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {supabase} from '../lib/supabase';
-import {Search,Send,ArrowLeft,MessageCircle,Users,RefreshCw,Check,CheckCheck} from 'lucide-react';
+import {Search,Send,ArrowLeft,MessageCircle,Users,RefreshCw,Check,CheckCheck,Image as ImageIcon,Video,Mic,Square,Paperclip} from 'lucide-react';
+
+const MESSAGE_FIELDS='id,sender_id,recipient_id,body,created_at,delivered_at,read_at,media_url,media_type';
 
 export default function DirectMessages({user,onNotice}) {
  const [friends,setFriends]=useState([]),[people,setPeople]=useState([]),[query,setQuery]=useState('');
  const [selected,setSelected]=useState(null),[messages,setMessages]=useState([]),[draft,setDraft]=useState('');
- const [busy,setBusy]=useState(false),[loading,setLoading]=useState(false);
+ const [busy,setBusy]=useState(false),[loading,setLoading]=useState(false),[recording,setRecording]=useState(false);
+ const fileRef=useRef(null),recorderRef=useRef(null),chunksRef=useRef([]);
  const loadFriends=useCallback(async()=>{
   const {data,error}=await supabase.rpc('haify_list_friends');
   if(error)onNotice('Chargement des membres impossible : '+error.message);else setFriends(data||[]);
@@ -19,7 +22,7 @@ export default function DirectMessages({user,onNotice}) {
  };
  const loadConversation=useCallback(async person=>{
   setSelected(person);setLoading(true);
-  const {data,error}=await supabase.from('haify_direct_messages').select('id,sender_id,recipient_id,body,created_at,delivered_at,read_at')
+  const {data,error}=await supabase.from('haify_direct_messages').select(MESSAGE_FIELDS)
    .or('and(sender_id.eq.'+user.id+',recipient_id.eq.'+person.id+'),and(sender_id.eq.'+person.id+',recipient_id.eq.'+user.id+')')
    .order('created_at',{ascending:true}).limit(200);
   if(error)onNotice('Chargement de la conversation impossible : '+error.message);
@@ -43,25 +46,73 @@ export default function DirectMessages({user,onNotice}) {
    .on('postgres_changes',{event:'INSERT',schema:'public',table:'haify_direct_messages',filter:'recipient_id=eq.'+user.id},payload=>{
     const m=payload.new;
     if(m.sender_id===selected.id){setMessages(v=>v.some(x=>x.id===m.id)?v:[...v,{...m,delivered_at:new Date().toISOString(),read_at:new Date().toISOString()}]);
-    supabase.rpc('haify_mark_messages_delivered',{message_ids:[m.id]});
-    supabase.from('haify_direct_messages').update({read_at:new Date().toISOString()}).eq('id',m.id);}
+     supabase.rpc('haify_mark_messages_delivered',{message_ids:[m.id]});
+     supabase.from('haify_direct_messages').update({read_at:new Date().toISOString()}).eq('id',m.id);}
    }).subscribe();
   return()=>{supabase.removeChannel(channel);};
  },[selected?.id,user.id]);
+ const uploadAndSend=async(file,kind,caption='')=>{
+  if(!selected||busy)return;
+  const max=kind==='video'?25*1024*1024:kind==='audio'?10*1024*1024:12*1024*1024;
+  if(file.size>max){onNotice('Fichier trop volumineux. Limite : '+(kind==='video'?25:kind==='audio'?10:12)+' Mo.');return;}
+  setBusy(true);
+  const ext=(file.name?.split('.').pop()|| (kind==='audio'?'webm':kind==='video'?'mp4':'jpg')).replace(/[^a-z0-9]/gi,'').toLowerCase();
+  const path=user.id+'/messages/'+Date.now()+'-'+Math.random().toString(36).slice(2)+'.'+ext;
+  const {error:upError}=await supabase.storage.from('haify-social').upload(path,file,{contentType:file.type||undefined,upsert:false});
+  if(upError){onNotice('Envoi du fichier impossible : '+upError.message);setBusy(false);return;}
+  const {data:urlData}=supabase.storage.from('haify-social').getPublicUrl(path);
+  const body=caption.trim()||(kind==='audio'?'Message vocal':kind==='video'?'Vidéo':'Photo');
+  const {data,error}=await supabase.from('haify_direct_messages').insert({sender_id:user.id,recipient_id:selected.id,body,media_url:urlData.publicUrl,media_type:kind}).select(MESSAGE_FIELDS).single();
+  if(error)onNotice('Envoi impossible : '+error.message);else setMessages(v=>[...v,data]);
+  setBusy(false);
+ };
  const send=async e=>{
   e.preventDefault();const body=draft.trim();if(!body||!selected||busy)return;
   setBusy(true);
-  const {data,error}=await supabase.from('haify_direct_messages').insert({sender_id:user.id,recipient_id:selected.id,body}).select('id,sender_id,recipient_id,body,created_at,delivered_at,read_at').single();
-  if(error)onNotice('Envoi impossible : '+error.message);
-  else{setMessages(v=>[...v,data]);setDraft('');}
+  const {data,error}=await supabase.from('haify_direct_messages').insert({sender_id:user.id,recipient_id:selected.id,body}).select(MESSAGE_FIELDS).single();
+  if(error)onNotice('Envoi impossible : '+error.message);else{setMessages(v=>[...v,data]);setDraft('');}
   setBusy(false);
+ };
+ const chooseFile=e=>{
+  const file=e.target.files?.[0];if(!file)return;
+  const kind=file.type.startsWith('video/')?'video':file.type.startsWith('image/')?'image':null;
+  if(!kind){onNotice('Choisissez une photo ou une vidéo.');e.target.value='';return;}
+  uploadAndSend(file,kind);e.target.value='';
+ };
+ const toggleRecording=async()=>{
+  if(recording){recorderRef.current?.stop();setRecording(false);return;}
+  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){onNotice('Les messages vocaux ne sont pas pris en charge par ce navigateur.');return;}
+  try{
+   const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+   const mime=MediaRecorder.isTypeSupported('audio/webm;codecs=opus')?'audio/webm;codecs=opus':'audio/webm';
+   const recorder=new MediaRecorder(stream,{mimeType:mime});recorderRef.current=recorder;chunksRef.current=[];
+   recorder.ondataavailable=e=>{if(e.data.size)chunksRef.current.push(e.data);};
+   recorder.onstop=async()=>{
+    stream.getTracks().forEach(t=>t.stop());
+    const blob=new Blob(chunksRef.current,{type:recorder.mimeType||'audio/webm'});
+    if(blob.size)await uploadAndSend(new File([blob],'message-vocal.webm',{type:blob.type}),'audio');
+   };
+   recorder.start();setRecording(true);
+  }catch(err){onNotice('Microphone inaccessible : vérifiez son autorisation.');}
  };
  const open=person=>loadConversation(person);
  return <section className="haify-dm">
   <header className="haify-dm-heading"><div><div className="eyebrow">MESSAGERIE PRIVÉE</div><h2><MessageCircle size={22}/> Messages entre membres</h2><p>Échangez directement avec les membres de HAIFY.</p></div><button className="dm-refresh" onClick={loadFriends} aria-label="Actualiser"><RefreshCw size={17}/></button></header>
   {selected?<div className="dm-conversation"><div className="dm-conversation-head"><button onClick={()=>setSelected(null)} aria-label="Retour"><ArrowLeft size={19}/></button><div className="dm-person-avatar">{(selected.full_name||'M').slice(0,1).toUpperCase()}</div><strong>{selected.full_name||'Membre HAIFY'}</strong></div>
-   <div className="dm-messages">{loading?<p className="empty-state">Chargement des messages…</p>:messages.length?messages.map(m=><article key={m.id} className={m.sender_id===user.id?'dm-bubble mine':'dm-bubble'}><p>{m.body}</p><small>{new Date(m.created_at).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})}{m.sender_id===user.id&&<span className="dm-message-status" title={m.read_at?'Vu':m.delivered_at?'Reçu':'Envoyé'}>{m.read_at?<><CheckCheck size={14}/> Vu</>:m.delivered_at?<><CheckCheck size={14}/> Reçu</>:<><Check size={14}/> Envoyé</>}</span>}</small></article>):<p className="empty-state">Aucun message. Envoyez le premier !</p>}</div>
-   <form className="dm-send-form" onSubmit={send}><input value={draft} onChange={e=>setDraft(e.target.value)} maxLength={4000} placeholder="Écrire un message…" aria-label="Votre message"/><button className="primary-btn" disabled={busy||!draft.trim()}><Send size={17}/></button></form>
+   <div className="dm-messages">{loading?<p className="empty-state">Chargement des messages…</p>:messages.length?messages.map(m=><article key={m.id} className={m.sender_id===user.id?'dm-bubble mine':'dm-bubble'}>
+    {m.media_type==='image'&&m.media_url&&<a href={m.media_url} target="_blank" rel="noreferrer"><img className="dm-attachment" src={m.media_url} alt="Photo reçue"/></a>}
+    {m.media_type==='video'&&m.media_url&&<video className="dm-attachment" src={m.media_url} controls playsInline preload="metadata"/>}
+    {m.media_type==='audio'&&m.media_url&&<audio className="dm-audio" src={m.media_url} controls preload="metadata"/>}
+    {m.body&&<p>{m.body}</p>}<small>{new Date(m.created_at).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})}{m.sender_id===user.id&&<span className="dm-message-status" title={m.read_at?'Vu':m.delivered_at?'Reçu':'Envoyé'}>{m.read_at?<><CheckCheck size={14}/> Vu</>:m.delivered_at?<><CheckCheck size={14}/> Reçu</>:<><Check size={14}/> Envoyé</>}</span>}</small>
+   </article>):<p className="empty-state">Aucun message. Envoyez le premier !</p>}</div>
+   <form className="dm-send-form" onSubmit={send}>
+    <input value={draft} onChange={e=>setDraft(e.target.value)} maxLength={4000} placeholder="Écrire un message…" aria-label="Votre message"/>
+    <input ref={fileRef} type="file" accept="image/*,video/*" hidden onChange={chooseFile}/>
+    <button type="button" className="dm-tool-btn" title="Envoyer une photo ou vidéo" aria-label="Envoyer une photo ou vidéo" disabled={busy} onClick={()=>fileRef.current?.click()}><Paperclip size={19}/><ImageIcon size={17}/><Video size={17}/></button>
+    <button type="button" className={recording?'dm-tool-btn recording':'dm-tool-btn'} title={recording?'Arrêter le vocal':'Enregistrer un message vocal'} aria-label={recording?'Arrêter le vocal':'Enregistrer un message vocal'} disabled={busy} onClick={toggleRecording}>{recording?<Square size={18}/>:<Mic size={19}/>}</button>
+    <button className="primary-btn" disabled={busy||!draft.trim()} aria-label="Envoyer"><Send size={17}/></button>
+   </form>
+   {recording&&<div className="dm-recording-note"><span/> Enregistrement vocal en cours… Appuyez sur le carré pour envoyer.</div>}
   </div>:<>
    <form className="dm-search" onSubmit={search}><Search size={17}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Rechercher un membre par son nom…"/><button className="primary-btn"><Search size={15}/> Rechercher</button></form>
    {people.length>0&&<div className="dm-people"><h3>Résultats de recherche</h3>{people.map(p=><button key={p.id} onClick={()=>open(p)}><span className="dm-person-avatar">{(p.full_name||'M').slice(0,1).toUpperCase()}</span><strong>{p.full_name||'Membre HAIFY'}</strong><MessageCircle size={17}/></button>)}</div>}
