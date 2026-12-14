@@ -45,18 +45,6 @@ function App() {
   useEffect(() => {
     if (!supabase) return;
 
-    // Supabase returns OAuth errors in the URL fragment. Surface a useful
-    // message instead of leaving the member on a blank or apparently stuck page.
-    const fragment = new URLSearchParams(window.location.hash.replace(/^#/, ''));
-    const oauthError = fragment.get('error_description') || fragment.get('error');
-    if (oauthError) {
-      const readable = oauthError.replace(/\\+/g, ' ').replace(/%[0-9a-f]{2}/gi, code => {
-        try { return decodeURIComponent(code); } catch { return code; }
-      });
-      setNotice('Connexion Google/Facebook interrompue : ' + readable);
-      window.history.replaceState({}, document.title, window.location.pathname + window.location.search);
-    }
-
     let mounted = true;
     supabase.auth.getSession().then(({ data, error }) => {
       if (!mounted) return;
@@ -148,30 +136,6 @@ function App() {
         setNotice(message || 'Une erreur est survenue. Réessayez.');
       }
     } finally { setBusy(false); }
-  };
-
-  const signInWithSocial = async (provider) => {
-    if (!supabase || busy) return;
-    setBusy(true);
-    try {
-      const redirectTo = window.location.origin + '/';
-      const { error } = await supabase.auth.signInWithOAuth({
-        provider,
-        options: {
-          redirectTo,
-          ...(provider === 'google' ? { queryParams: { prompt: 'select_account' } } : {})
-        }
-      });
-      if (error) throw error;
-    } catch (error) {
-      const message = String(error?.message || '');
-      if (/provider.*(not enabled|disabled)|unsupported provider/i.test(message)) {
-        setNotice(`La connexion ${provider === 'google' ? 'Google' : 'Facebook'} n’est pas encore activée dans Supabase. La configuration du fournisseur est nécessaire.`);
-      } else {
-        setNotice(message || 'Impossible de démarrer la connexion sociale. Réessayez.');
-      }
-      setBusy(false);
-    }
   };
 
   const resetPassword = async () => {
@@ -292,7 +256,7 @@ function App() {
 
     {selected && <div className="modal-backdrop" onClick={() => setSelected(null)}><div className="domain-modal" onClick={e => e.stopPropagation()}><button className="modal-close" onClick={() => setSelected(null)}><X/></button><div className={'domain-icon '+selected.color}>{selected.icon}</div><div className="eyebrow">{selected.category}</div><h2>{selected.name}</h2><p>{selected.description}</p><ul><li><CheckCircle2/> Parcours de 6 mois</li><li><CheckCircle2/> 16 leçons, supports et exercices corrigés</li><li><CheckCircle2/> Suivi personnel des inscriptions</li></ul><div className="modal-price"><strong>3 $ <small>/ mois</small></strong><span>par domaine</span></div>{isAdmin ? <div className="payment-total"><strong>Accès administrateur — Premium illimité</strong><span>Votre compte administrateur accède à ce parcours sans abonnement ni paiement.</span><button className="primary-btn full-btn" onClick={() => openCourse(selected)}>Accéder gratuitement au parcours <ArrowRight size={17}/></button></div> : !user ? <div className="payment-total"><span>Pour continuer</span><strong>Connectez-vous ou créez votre compte HAIFY.</strong><button className="primary-btn full-btn" onClick={() => openAuth('signup')}>Créer mon compte <ArrowRight size={17}/></button><button className="text-btn auth-switch" onClick={() => openAuth('login')}>J’ai déjà un compte</button></div> : enrollments.find(e => e.domain_slug === selected.slug)?.status === 'active' ? <div className="payment-total"><strong>Votre abonnement est actif.</strong><button className="primary-btn full-btn" onClick={() => openCourse(selected)}>Accéder au parcours <ArrowRight size={17}/></button></div> : <div className="payment-total"><strong>Choisissez votre moyen de paiement préféré</strong><span>HAIFY proposera uniquement MVola et Airtel Money dans cette première version. L'activation réelle nécessite les comptes marchands approuvés par chaque opérateur et les identifiants API correspondants. Aucun paiement ne sera prélevé tant que ces validations ne sont pas terminées.</span><div style={{display:"grid",gap:10,marginTop:12}}><div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:12,padding:13,border:"1px solid #dfe7df",borderRadius:10,background:"#f8faf7"}}><strong>MVola</strong><span style={{fontSize:12,color:"#66736b"}}>À connecter</span></div><div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:12,padding:13,border:"1px solid #dfe7df",borderRadius:10,background:"#f8faf7"}}><strong>Airtel Money</strong><span style={{fontSize:12,color:"#66736b"}}>À connecter</span></div></div><button className="primary-btn full-btn" onClick={() => setSelected(null)}>Fermer</button></div>}<button className="text-btn auth-switch" onClick={() => openCourse(selected)}>Voir le programme pédagogique</button></div></div>}
 
-    {authOpen && <div className="modal-backdrop" onClick={() => !busy && setAuthOpen(false)}><div className="domain-modal auth-modal" onClick={e => e.stopPropagation()}><button className="modal-close" onClick={() => setAuthOpen(false)} disabled={busy}><X/></button><div className="eyebrow">ESPACE MEMBRE HAIFY</div><h2>{authMode === 'signup' ? 'Créer un compte' : 'Se connecter'}</h2><p>{authMode === 'signup' ? 'Créez votre compte pour enregistrer vos inscriptions.' : 'Retrouvez vos inscriptions et votre parcours.'}</p><div style={{display:"grid",gap:10,margin:"20px 0 16px"}}><button type="button" className="primary-btn full-btn" disabled={busy} onClick={()=>signInWithSocial('google')} style={{background:"#fff",color:"#24352b",border:"1px solid #d9e2da",boxShadow:"none"}}><span style={{fontWeight:800,fontSize:18,marginRight:10,color:"#4285F4"}}>G</span>{busy ? "Veuillez patienter…" : "Continuer avec Google"}</button><button type="button" className="primary-btn full-btn" disabled={busy} onClick={()=>signInWithSocial('facebook')} style={{background:"#1877F2",color:"#fff"}}><span style={{fontWeight:900,fontSize:20,marginRight:10}}>f</span>{busy ? "Veuillez patienter…" : "Continuer avec Facebook"}</button></div><div style={{display:"flex",alignItems:"center",gap:12,margin:"6px 0 16px",color:"#829087",fontSize:12}}><span style={{height:1,background:"#dfe7df",flex:1}}/><span>OU AVEC VOTRE E-MAIL</span><span style={{height:1,background:"#dfe7df",flex:1}}/></div><form onSubmit={submitAuth} className="auth-form">{authMode === 'signup' && <label>Nom complet<input required value={fullName} onChange={e => setFullName(e.target.value)} autoComplete="name" /></label>}<label>Adresse e-mail<input type="email" required value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" /></label><label>Mot de passe<div style={{position:"relative",display:"flex",alignItems:"center"}}><input style={{paddingRight:52,width:"100%"}} type={showPassword ? "text" : "password"} required minLength={8} value={password} onChange={e => setPassword(e.target.value)} autoComplete={authMode === 'signup' ? 'new-password' : 'current-password'} /><button type="button" aria-label={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"} onClick={()=>setShowPassword(v=>!v)} style={{position:"absolute",right:8,background:"transparent",border:0,padding:10,color:"#315744"}}>{showPassword ? <EyeOff size={20}/> : <Eye size={20}/>}</button></div></label><button className="primary-btn full-btn" disabled={busy}>{busy ? 'Veuillez patienter…' : authMode === 'signup' ? 'Créer mon compte' : 'Connexion'}</button></form><div style={{display:"flex",justifyContent:"space-between",gap:12,flexWrap:"wrap",marginTop:14}}>{authMode === "login" && <button type="button" className="text-btn" onClick={resetPassword} disabled={busy}>Mot de passe oublié ?</button>}<button type="button" className="text-btn auth-switch" onClick={() => {setAuthMode(authMode === 'signup' ? 'login' : 'signup');setShowPassword(false);}}>{authMode === 'signup' ? 'J’ai déjà un compte' : 'Créer un compte'}</button></div><p style={{fontSize:13,marginTop:14,color:"#66736b"}}>Besoin d’aide ? <a href="mailto:harenarakotomalala60@gmail.com?subject=Assistance%20HAIFY" style={{color:"#245b3b",fontWeight:700,textDecoration:"underline"}}>Contacter HAIFY par e-mail</a></p></div></div>}
+    {authOpen && <div className="modal-backdrop" onClick={() => !busy && setAuthOpen(false)}><div className="domain-modal auth-modal" onClick={e => e.stopPropagation()}><button className="modal-close" onClick={() => setAuthOpen(false)} disabled={busy}><X/></button><div className="eyebrow">ESPACE MEMBRE HAIFY</div><h2>{authMode === 'signup' ? 'Créer un compte' : 'Se connecter'}</h2><p>{authMode === 'signup' ? 'Créez votre compte pour enregistrer vos inscriptions.' : 'Retrouvez vos inscriptions et votre parcours.'}</p><form onSubmit={submitAuth} className="auth-form">{authMode === 'signup' && <label>Nom complet<input required value={fullName} onChange={e => setFullName(e.target.value)} autoComplete="name" /></label>}<label>Adresse e-mail<input type="email" required value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" /></label><label>Mot de passe<div style={{position:"relative",display:"flex",alignItems:"center"}}><input style={{paddingRight:52,width:"100%"}} type={showPassword ? "text" : "password"} required minLength={8} value={password} onChange={e => setPassword(e.target.value)} autoComplete={authMode === 'signup' ? 'new-password' : 'current-password'} /><button type="button" aria-label={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"} onClick={()=>setShowPassword(v=>!v)} style={{position:"absolute",right:8,background:"transparent",border:0,padding:10,color:"#315744"}}>{showPassword ? <EyeOff size={20}/> : <Eye size={20}/>}</button></div></label><button className="primary-btn full-btn" disabled={busy}>{busy ? 'Veuillez patienter…' : authMode === 'signup' ? 'Créer mon compte' : 'Connexion'}</button></form><div style={{display:"flex",justifyContent:"space-between",gap:12,flexWrap:"wrap",marginTop:14}}>{authMode === "login" && <button type="button" className="text-btn" onClick={resetPassword} disabled={busy}>Mot de passe oublié ?</button>}<button type="button" className="text-btn auth-switch" onClick={() => {setAuthMode(authMode === 'signup' ? 'login' : 'signup');setShowPassword(false);}}>{authMode === 'signup' ? 'J’ai déjà un compte' : 'Créer un compte'}</button></div><p style={{fontSize:13,marginTop:14,color:"#66736b"}}>Besoin d’aide ? <a href="mailto:harenarakotomalala60@gmail.com?subject=Assistance%20HAIFY" style={{color:"#245b3b",fontWeight:700,textDecoration:"underline"}}>Contacter HAIFY par e-mail</a></p></div></div>}
   </div>;
 }
 
