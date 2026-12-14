@@ -217,6 +217,34 @@ function App() {
   const displayName = user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'Mon compte';
   const isFounder = user?.email?.toLowerCase() === 'harenarakotomalala60@gmail.com';
   const displayInitials = displayName.split(/[\\s._-]+/).filter(Boolean).slice(0, 2).map(part => part[0]?.toUpperCase()).join('') || 'U';
+  const haifyAllowedEmails = ['harimananaantsafitia@gmail.com','rakotomalalaharena96@gmail.com'];
+  const haifyAccessAllowed = Boolean(user?.email && haifyAllowedEmails.includes(user.email.toLowerCase()));
+
+  const restrictedLogin = async (event) => {
+    event.preventDefault();
+    if (!supabase || busy) return;
+    setBusy(true);
+    const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+    if (error) setNotice('Accès refusé ou identifiants incorrects.');
+    else { setPassword(''); setNotice('Connexion réussie. Bienvenue sur HAIFY !'); }
+    setBusy(false);
+  };
+
+  if (!haifyAccessAllowed) return <main className="haify-access-gate">
+    <div className="haify-access-card">
+      <div className="brand-mark gate-mark" aria-hidden="true">H</div>
+      <div className="eyebrow">ACCÈS PRIVÉ</div>
+      <h1>HAIFY est temporairement privé</h1>
+      <p>La plateforme est actuellement réservée aux deux comptes autorisés. Connectez-vous avec l’un de ces comptes pour continuer.</p>
+      <form onSubmit={restrictedLogin}>
+        <label>Adresse e-mail<input type="email" required autoComplete="username" value={email} onChange={e=>setEmail(e.target.value)} placeholder="Votre adresse e-mail"/></label>
+        <label>Mot de passe<input type="password" required autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="Votre mot de passe"/></label>
+        <button className="primary-btn" disabled={busy}>{busy?'Connexion…':'Se connecter'}</button>
+      </form>
+      {notice&&<p className="gate-notice" role="status">{notice}</p>}
+      <small>Les nouvelles inscriptions sont momentanément désactivées.</small>
+    </div>
+  </main>;
 
   return <div className="app-shell">
     <header className="topbar">
