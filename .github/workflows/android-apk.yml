@@ -44,6 +44,28 @@ jobs:
       - name: Generate Android project
         run: npx cap add android
 
+      - name: Apply official HAIFY launcher icon
+        run: |
+          set -euo pipefail
+          base64 -d android/haify-icon.jpg.b64 > /tmp/haify-icon.jpg
+          for spec in "mdpi 48" "hdpi 72" "xhdpi 96" "xxhdpi 144" "xxxhdpi 192"; do
+            set -- $spec
+            density="$1"; size="$2"
+            mkdir -p "android/app/src/main/res/mipmap-$density"
+            convert /tmp/haify-icon.jpg -resize "${size}x${size}" -gravity center -extent "${size}x${size}" "android/app/src/main/res/mipmap-$density/ic_launcher.png"
+            cp "android/app/src/main/res/mipmap-$density/ic_launcher.png" "android/app/src/main/res/mipmap-$density/ic_launcher_round.png"
+          done
+          mkdir -p android/app/src/main/res/drawable-nodpi android/app/src/main/res/mipmap-anydpi-v26
+          cp /tmp/haify-icon.jpg android/app/src/main/res/drawable-nodpi/haify_launcher_foreground.jpg
+          cat > android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+              <background android:drawable="@android:color/black"/>
+              <foreground android:drawable="@drawable/haify_launcher_foreground"/>
+          </adaptive-icon>
+          EOF
+          cp android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+
       - name: Sync Capacitor
         run: npx cap sync android
 
