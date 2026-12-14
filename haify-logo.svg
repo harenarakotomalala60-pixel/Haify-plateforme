@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<text x="8" y="51" font-family="Georgia, serif" font-size="54" font-weight="700" fill="#f4e9d5">H</text>
+<path d="M5 47 C20 34 36 24 59 21 C43 29 26 40 5 47Z" fill="#c18c54"/>
+<path d="M42 17 C45 7 54 4 62 5 C61 15 55 23 44 24 C43 21 42 19 42 17Z" fill="#f4e9d5"/>
+<path d="M45 21 C50 15 55 10 60 7" fill="none" stroke="#c18c54" stroke-width="1.8" stroke-linecap="round"/>
+</svg>
