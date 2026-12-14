@@ -43,12 +43,12 @@ jobs:
 
       - name: Generate Android project
         run: |
-          if [ ! -d android/app ]; then npx cap add android; fi
+          npx cap add android
 
       - name: Apply official HAIFY launcher icon
         run: |
           set -euo pipefail
-          base64 -d android/haify-icon.jpg.b64 > /tmp/haify-icon.jpg
+          base64 -d haify-icon.jpg.b64 > /tmp/haify-icon.jpg
           for spec in "mdpi 48" "hdpi 72" "xhdpi 96" "xxhdpi 144" "xxxhdpi 192"; do
             set -- $spec
             density="$1"; size="$2"
