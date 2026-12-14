@@ -53,8 +53,9 @@ jobs:
           from pathlib import Path
           path = Path("android/app/src/main/AndroidManifest.xml")
           manifest = path.read_text()
-          pos = manifest.find('>')
-          if pos < 0:
+          manifest_start = manifest.find('<manifest')
+          pos = manifest.find('>', manifest_start)
+          if manifest_start < 0 or pos < 0:
               raise SystemExit("AndroidManifest.xml is malformed")
           permissions = [
               '    <uses-permission android:name="android.permission.RECORD_AUDIO" />',
