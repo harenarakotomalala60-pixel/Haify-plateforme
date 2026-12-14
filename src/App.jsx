@@ -44,19 +44,42 @@ function App() {
 
   useEffect(() => {
     if (!supabase) return;
+
+    // Supabase returns OAuth errors in the URL fragment. Surface a useful
+    // message instead of leaving the member on a blank or apparently stuck page.
+    const fragment = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+    const oauthError = fragment.get('error_description') || fragment.get('error');
+    if (oauthError) {
+      const readable = oauthError.replace(/\\+/g, ' ').replace(/%[0-9a-f]{2}/gi, code => {
+        try { return decodeURIComponent(code); } catch { return code; }
+      });
+      setNotice('Connexion Google/Facebook interrompue : ' + readable);
+      window.history.replaceState({}, document.title, window.location.pathname + window.location.search);
+    }
+
+    let mounted = true;
     supabase.auth.getSession().then(({ data, error }) => {
-      if (error) setNotice(error.message);
+      if (!mounted) return;
+      if (error) setNotice('Impossible de restaurer la session : ' + error.message);
       setUser(data?.session?.user ?? null);
+      if (data?.session?.user) {
+        setAuthOpen(false);
+        if (window.location.hash) window.history.replaceState({}, document.title, window.location.pathname + window.location.search);
+      }
     });
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
       setUser(session?.user ?? null);
+      if (session?.user && (event === 'SIGNED_IN' || event === 'INITIAL_SESSION')) {
+        setAuthOpen(false);
+        setNotice('Connexion réussie. Bienvenue sur HAIFY !');
+      }
     });
     supabase.from('domains').select('slug,title,category,description,icon,color').order('title')
       .then(({ data, error }) => {
         if (data?.length) setDomains(data.map(d => ({ slug: d.slug, name: d.title, category: d.category, description: d.description, icon: d.icon, color: d.color })));
         if (error) console.error('Chargement des domaines:', error.message);
       });
-    return () => listener.subscription.unsubscribe();
+    return () => { mounted = false; listener.subscription.unsubscribe(); };
   }, []);
 
   useEffect(() => {
@@ -131,9 +154,13 @@ function App() {
     if (!supabase || busy) return;
     setBusy(true);
     try {
+      const redirectTo = window.location.origin + '/';
       const { error } = await supabase.auth.signInWithOAuth({
         provider,
-        options: { redirectTo: window.location.origin }
+        options: {
+          redirectTo,
+          ...(provider === 'google' ? { queryParams: { prompt: 'select_account' } } : {})
+        }
       });
       if (error) throw error;
     } catch (error) {
