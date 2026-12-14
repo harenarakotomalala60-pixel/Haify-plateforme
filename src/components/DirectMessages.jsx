@@ -2,7 +2,7 @@ import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {supabase} from '../lib/supabase';
 import {Search,Send,ArrowLeft,MessageCircle,Users,RefreshCw,Check,CheckCheck,Image as ImageIcon,Video,Mic,Square,Paperclip} from 'lucide-react';
 
-const MESSAGE_FIELDS='id,sender_id,recipient_id,body,created_at,delivered_at,read_at,media_url,media_type';
+const MESSAGE_FIELDS='id,sender_id,recipient_id,body,created_at,delivered_at,read_at,media_url,media_type';\n\nasync function hydrateMedia(message){\n if(!message?.media_url)return message;\n const {data,error}=await supabase.storage.from('haify-private-messages').createSignedUrl(message.media_url,3600);\n return {...message,media_signed_url:error?null:data?.signedUrl||null};\n}
 
 export default function DirectMessages({user,onNotice}) {
  const [friends,setFriends]=useState([]),[people,setPeople]=useState([]),[query,setQuery]=useState('');
@@ -27,7 +27,7 @@ export default function DirectMessages({user,onNotice}) {
    .order('created_at',{ascending:true}).limit(200);
   if(error)onNotice('Chargement de la conversation impossible : '+error.message);
   else{
-   setMessages(data||[]);
+   setMessages(await Promise.all((data||[]).map(hydrateMedia)));
    const incoming=(data||[]).filter(m=>m.recipient_id===user.id);
    const pendingDelivery=incoming.filter(m=>!m.delivered_at).map(m=>m.id);
    if(pendingDelivery.length)await supabase.rpc('haify_mark_messages_delivered',{message_ids:pendingDelivery});
@@ -45,7 +45,7 @@ export default function DirectMessages({user,onNotice}) {
   const channel=supabase.channel('haify-dm-'+user.id+'-'+selected.id)
    .on('postgres_changes',{event:'INSERT',schema:'public',table:'haify_direct_messages',filter:'recipient_id=eq.'+user.id},payload=>{
     const m=payload.new;
-    if(m.sender_id===selected.id){setMessages(v=>v.some(x=>x.id===m.id)?v:[...v,{...m,delivered_at:new Date().toISOString(),read_at:new Date().toISOString()}]);
+    if(m.sender_id===selected.id){hydrateMedia(m).then(hydrated=>setMessages(v=>v.some(x=>x.id===m.id)?v:[...v,{...hydrated,delivered_at:new Date().toISOString(),read_at:new Date().toISOString()}]));
      supabase.rpc('haify_mark_messages_delivered',{message_ids:[m.id]});
      supabase.from('haify_direct_messages').update({read_at:new Date().toISOString()}).eq('id',m.id);}
    }).subscribe();
@@ -58,12 +58,12 @@ export default function DirectMessages({user,onNotice}) {
   setBusy(true);
   const ext=(file.name?.split('.').pop()|| (kind==='audio'?'webm':kind==='video'?'mp4':'jpg')).replace(/[^a-z0-9]/gi,'').toLowerCase();
   const path=user.id+'/messages/'+Date.now()+'-'+Math.random().toString(36).slice(2)+'.'+ext;
-  const {error:upError}=await supabase.storage.from('haify-social').upload(path,file,{contentType:file.type||undefined,upsert:false});
+  const {error:upError}=await supabase.storage.from('haify-private-messages').upload(path,file,{contentType:file.type||undefined,upsert:false});
   if(upError){onNotice('Envoi du fichier impossible : '+upError.message);setBusy(false);return;}
-  const {data:urlData}=supabase.storage.from('haify-social').getPublicUrl(path);
+  const storedPath=path;
   const body=caption.trim()||(kind==='audio'?'Message vocal':kind==='video'?'Vidéo':'Photo');
-  const {data,error}=await supabase.from('haify_direct_messages').insert({sender_id:user.id,recipient_id:selected.id,body,media_url:urlData.publicUrl,media_type:kind}).select(MESSAGE_FIELDS).single();
-  if(error)onNotice('Envoi impossible : '+error.message);else setMessages(v=>[...v,data]);
+  const {data,error}=await supabase.from('haify_direct_messages').insert({sender_id:user.id,recipient_id:selected.id,body,media_url:storedPath,media_type:kind}).select(MESSAGE_FIELDS).single();
+  if(error)onNotice('Envoi impossible : '+error.message);else setMessages(v=>[...v,await hydrateMedia(data)]);
   setBusy(false);
  };
  const send=async e=>{
@@ -100,7 +100,7 @@ export default function DirectMessages({user,onNotice}) {
   <header className="haify-dm-heading"><div><div className="eyebrow">MESSAGERIE PRIVÉE</div><h2><MessageCircle size={22}/> Messages entre membres</h2><p>Échangez directement avec les membres de HAIFY.</p></div><button className="dm-refresh" onClick={loadFriends} aria-label="Actualiser"><RefreshCw size={17}/></button></header>
   {selected?<div className="dm-conversation"><div className="dm-conversation-head"><button onClick={()=>setSelected(null)} aria-label="Retour"><ArrowLeft size={19}/></button><div className="dm-person-avatar">{(selected.full_name||'M').slice(0,1).toUpperCase()}</div><strong>{selected.full_name||'Membre HAIFY'}</strong></div>
    <div className="dm-messages">{loading?<p className="empty-state">Chargement des messages…</p>:messages.length?messages.map(m=><article key={m.id} className={m.sender_id===user.id?'dm-bubble mine':'dm-bubble'}>
-    {m.media_type==='image'&&m.media_url&&<a href={m.media_url} target="_blank" rel="noreferrer"><img className="dm-attachment" src={m.media_url} alt="Photo reçue"/></a>}
+    {m.media_type==='image'&&m.media_url&&<a href={m.media_url} target="_blank" rel="noreferrer"><img className="dm-attachment" src={m.media_signed_url} alt="Photo reçue"/></a>}
     {m.media_type==='video'&&m.media_url&&<video className="dm-attachment" src={m.media_url} controls playsInline preload="metadata"/>}
     {m.media_type==='audio'&&m.media_url&&<audio className="dm-audio" src={m.media_url} controls preload="metadata"/>}
     {m.body&&<p>{m.body}</p>}<small>{new Date(m.created_at).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})}{m.sender_id===user.id&&<span className="dm-message-status" title={m.read_at?'Vu':m.delivered_at?'Reçu':'Envoyé'}>{m.read_at?<><CheckCheck size={14}/> Vu</>:m.delivered_at?<><CheckCheck size={14}/> Reçu</>:<><Check size={14}/> Envoyé</>}</span>}</small>
