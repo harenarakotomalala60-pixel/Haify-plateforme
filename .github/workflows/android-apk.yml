@@ -49,13 +49,18 @@ jobs:
         run: |
           set -euo pipefail
           base64 -d haify-icon.jpg.b64 > /tmp/haify-icon.jpg
-          for spec in "mdpi 48" "hdpi 72" "xhdpi 96" "xxhdpi 144" "xxxhdpi 192"; do
-            set -- $spec
-            density="$1"; size="$2"
-            mkdir -p "android/app/src/main/res/mipmap-$density"
-            convert /tmp/haify-icon.jpg -resize "${size}x${size}" -gravity center -extent "${size}x${size}" "android/app/src/main/res/mipmap-$density/ic_launcher.png"
-            cp "android/app/src/main/res/mipmap-$density/ic_launcher.png" "android/app/src/main/res/mipmap-$density/ic_launcher_round.png"
-          done
+          python -m pip install --quiet Pillow
+          python - <<'PY'
+          from PIL import Image, ImageOps
+          source = Image.open("/tmp/haify-icon.jpg").convert("RGB")
+          for density, size in [("mdpi",48),("hdpi",72),("xhdpi",96),("xxhdpi",144),("xxxhdpi",192)]:
+              folder = f"android/app/src/main/res/mipmap-{density}"
+              import os
+              os.makedirs(folder, exist_ok=True)
+              icon = ImageOps.fit(source, (size,size), method=Image.Resampling.LANCZOS)
+              icon.save(f"{folder}/ic_launcher.png")
+              icon.save(f"{folder}/ic_launcher_round.png")
+          PY
           mkdir -p android/app/src/main/res/drawable-nodpi android/app/src/main/res/mipmap-anydpi-v26
           cp /tmp/haify-icon.jpg android/app/src/main/res/drawable-nodpi/haify_launcher_foreground.jpg
           cat > android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml <<'EOF'
