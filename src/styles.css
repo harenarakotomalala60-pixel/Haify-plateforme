@@ -344,3 +344,27 @@ footer a,footer p,footer small{color:#d0d7ce}
   }
   .nav-account-initials{background:#d9bd8b;color:#18392d}
 }
+
+
+/* Fix mobile dropdown stacking and positioning */
+@media(max-width:800px){
+  .app-shell{overflow:visible !important}
+  .topbar{position:relative !important;z-index:1000 !important;overflow:visible !important}
+  .topbar .nav{
+    position:absolute !important;
+    top:100% !important;
+    left:0 !important;
+    right:0 !important;
+    z-index:1001 !important;
+    max-height:calc(100dvh - 72px);
+    overflow-y:auto !important;
+    overscroll-behavior:contain;
+    background:#18392d !important;
+    isolation:isolate;
+  }
+  .topbar .nav.open{display:flex !important}
+  .social-shell,.social-toolbar,.social-tabs,.social-layout,.social-stories,.social-post{
+    position:relative;
+    z-index:auto;
+  }
+}
