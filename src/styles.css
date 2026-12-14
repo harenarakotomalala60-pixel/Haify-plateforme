@@ -261,3 +261,51 @@ footer a,footer p,footer small{color:#d0d7ce}
 .nav-account-name{max-width:145px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nav-account-caret{color:#77847b;font-size:16px;margin-left:2px}
 @media(max-width:900px){.nav-account{align-self:flex-start;max-width:100%}.nav-account-name{max-width:220px}}
+
+/* HAIFY social home — mobile-first community interface */
+.social-shell{max-width:1180px;margin:0 auto;padding:0 18px 70px;color:#24352c}
+.social-toolbar{height:66px;display:flex;align-items:center;gap:18px;border-bottom:1px solid #e5e9e3}
+.social-brand{font-size:27px;font-weight:900;letter-spacing:-1.4px;color:#18392d}.social-brand span{color:#bd925d}
+.social-search{height:42px;max-width:430px;flex:1;display:flex;align-items:center;gap:9px;padding:0 14px;background:#eef1ed;border-radius:24px;color:#738078}
+.social-search input{width:100%;border:0;outline:0;background:transparent;font:13px 'DM Sans'}
+.social-shortcuts{display:flex;gap:9px;margin-left:auto}.social-shortcuts button{width:40px;height:40px;border:0;border-radius:50%;background:#eef1ed;color:#234334;display:grid;place-items:center}
+.social-tabs{height:58px;display:flex;justify-content:center;gap:clamp(12px,5vw,60px);border-bottom:1px solid #e5e9e3}
+.social-tabs button{position:relative;display:flex;align-items:center;gap:8px;border:0;background:none;color:#778279;font-size:12px;font-weight:700;padding:0 8px}
+.social-tabs button.selected{color:#1c6846}.social-tabs button.selected:after{content:"";position:absolute;bottom:-1px;left:0;right:0;height:3px;background:#26794e;border-radius:3px 3px 0 0}
+.social-tabs i{font-style:normal;background:#d7354b;color:white;border-radius:20px;padding:2px 6px;font-size:10px}
+.social-layout{display:grid;grid-template-columns:minmax(0,680px) minmax(220px,290px);gap:22px;justify-content:center;padding-top:22px}
+.social-feed{display:grid;gap:16px;min-width:0}
+.social-composer{display:flex;align-items:center;gap:12px;background:white;padding:14px;border:1px solid #e8ece6;border-radius:12px;box-shadow:0 2px 10px #1b39240a;flex-wrap:wrap}
+.social-avatar{width:42px;height:42px;flex:0 0 42px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:#e8eee7;color:#254936;font-weight:800;font-size:13px}
+.social-avatar img,.story-ring img{width:100%;height:100%;object-fit:cover}
+.social-composer>input{height:42px;flex:1;min-width:120px;border:0;outline:0;border-radius:22px;background:#f0f2ef;padding:0 16px;font:14px 'DM Sans'}
+.social-composer>button{border:0;background:#1e593c;color:white;border-radius:22px;padding:10px 15px;display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700}
+.social-composer>button:disabled{opacity:.45}.social-composer>.story-add{background:#edf3ed;color:#31563d}
+.social-stories{display:flex;gap:12px;overflow-x:auto;padding:2px 1px 7px;scrollbar-width:thin}
+.story-card{position:relative;flex:0 0 142px;height:205px;overflow:hidden;border:1px solid #e6eae4;border-radius:13px;background:white;box-shadow:0 2px 9px #1b39240a}
+.story-cover{height:165px;position:relative;background:linear-gradient(145deg,#315c45,#bd925d);padding:12px}
+.story-cover .social-avatar{border:3px solid white;width:38px;height:38px}
+.story-card>strong{display:block;padding:9px 10px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.own-story .story-cover{background:#e9eee7;display:flex;align-items:center;justify-content:center}
+.own-story .story-cover b{position:absolute;bottom:-12px;left:calc(50% - 17px);width:34px;height:34px;border:3px solid white;border-radius:50%;background:#2475df;color:white;display:grid;place-items:center;font-size:22px}
+.story-cover-text{background:linear-gradient(145deg,#244c39,#bd925d);color:white}
+.story-cover-text p{font:600 14px/1.4 'Playfair Display';margin-top:18px;max-height:80px;overflow:hidden}
+.story-ring{width:38px;height:38px;border:3px solid #d5a46c;background:#203d2d;color:white;border-radius:50%;display:grid;place-items:center;overflow:hidden;font-weight:800}
+.social-post{background:white;border:1px solid #e7ebe5;border-radius:12px;padding:16px;box-shadow:0 2px 10px #1b39240a}
+.social-post header{display:flex;align-items:center;gap:10px}.social-post header>div:nth-child(2){display:grid;gap:3px;min-width:0}.social-post header strong{font-size:13px}.social-post header small{font-size:10px;color:#89938b}.post-more{margin-left:auto;border:0;background:none;color:#89938b}
+.post-body{font-size:14px;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere;margin:17px 0}
+.social-post footer{display:flex;justify-content:space-around;border-top:1px solid #edf0eb;padding-top:10px;gap:5px}
+.social-post footer button{border:0;background:none;color:#68766c;display:flex;align-items:center;gap:7px;font-size:11px;padding:8px}
+.social-side{display:grid;align-content:start;gap:14px}.social-side section{background:white;border:1px solid #e7ebe5;border-radius:12px;padding:16px}
+.social-side h3{font:600 17px 'Playfair Display';margin:0 0 12px}.social-side p,.social-side section>p{font-size:12px;line-height:1.7;color:#78837a}
+.social-side section>button{border:0;background:none;color:#2c6543;font-size:12px;font-weight:700;padding:5px 0}
+.friend-request{padding:10px 0;border-top:1px solid #edf0eb;font-size:12px}.friend-request div{display:flex;gap:8px;margin-top:8px}.friend-request button,.people-grid button{border:0;background:#eaf1e9;color:#28563a;border-radius:7px;padding:8px 11px;font-size:11px;font-weight:700}
+.social-empty,.social-placeholder{background:white;border:1px solid #e7ebe5;border-radius:12px;padding:40px 22px;text-align:center}
+.social-empty h3,.social-placeholder h2{font:600 22px 'Playfair Display'}.social-empty p,.social-placeholder p{font-size:13px;color:#78837a;line-height:1.7}
+.social-directory{max-width:760px;margin:28px auto;background:white;border:1px solid #e7ebe5;border-radius:12px;padding:22px}
+.social-directory h2{font:600 25px 'Playfair Display'}.social-directory form{display:flex;gap:9px}.social-directory input{flex:1;min-width:0;border:1px solid #e2e8e0;border-radius:7px;padding:12px;font:13px 'DM Sans'}
+.people-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-top:18px}
+.people-grid article{display:grid;justify-items:start;gap:9px;padding:14px;border:1px solid #edf0eb;border-radius:9px}.people-grid strong{font-size:12px}
+.social-placeholder{max-width:650px;margin:45px auto}.social-placeholder-icon{width:54px;height:54px;margin:auto;border-radius:50%;display:grid;place-items:center;background:#eaf1e9;color:#28563a}
+.domain-modal textarea{width:100%;margin:15px 0;padding:12px;border:1px solid #dfe6dd;border-radius:8px;font:13px 'DM Sans';resize:vertical}
+@media(max-width:760px){.social-shell{padding:0 9px 50px}.social-toolbar{height:58px;gap:10px}.social-brand{font-size:23px}.social-search{height:38px}.social-shortcuts{gap:5px}.social-shortcuts button{width:36px;height:36px}.social-tabs{justify-content:space-between;gap:0;height:57px}.social-tabs button{flex:1;justify-content:center;padding:0 2px}.social-tabs button span{display:none}.social-layout{display:block;padding-top:12px}.social-side{display:none}.social-composer{gap:8px;padding:11px}.social-composer>input{flex-basis:calc(100% - 60px)}.social-composer>button{margin-left:auto}.social-stories{gap:9px}.story-card{flex-basis:122px;height:185px}.story-cover{height:145px}.social-post{padding:13px}.social-post footer button{font-size:10px;gap:4px}.social-directory{padding:15px;margin:15px 0}.social-directory form{flex-wrap:wrap}.people-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
