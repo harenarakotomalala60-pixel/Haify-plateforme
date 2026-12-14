@@ -309,3 +309,38 @@ footer a,footer p,footer small{color:#d0d7ce}
 .social-placeholder{max-width:650px;margin:45px auto}.social-placeholder-icon{width:54px;height:54px;margin:auto;border-radius:50%;display:grid;place-items:center;background:#eaf1e9;color:#28563a}
 .domain-modal textarea{width:100%;margin:15px 0;padding:12px;border:1px solid #dfe6dd;border-radius:8px;font:13px 'DM Sans';resize:vertical}
 @media(max-width:760px){.social-shell{padding:0 9px 50px}.social-toolbar{height:58px;gap:10px}.social-brand{font-size:23px}.social-search{height:38px}.social-shortcuts{gap:5px}.social-shortcuts button{width:36px;height:36px}.social-tabs{justify-content:space-between;gap:0;height:57px}.social-tabs button{flex:1;justify-content:center;padding:0 2px}.social-tabs button span{display:none}.social-layout{display:block;padding-top:12px}.social-side{display:none}.social-composer{gap:8px;padding:11px}.social-composer>input{flex-basis:calc(100% - 60px)}.social-composer>button{margin-left:auto}.social-stories{gap:9px}.story-card{flex-basis:122px;height:185px}.story-cover{height:145px}.social-post{padding:13px}.social-post footer button{font-size:10px;gap:4px}.social-directory{padding:15px;margin:15px 0}.social-directory form{flex-wrap:wrap}.people-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* HAIFY mobile menu — forest green theme */
+@media(max-width:800px){
+  .nav{
+    background:#18392d !important;
+    color:#f7f3e9;
+    border-bottom:1px solid #315744;
+    box-shadow:0 14px 28px rgba(10,28,20,.24);
+    border-radius:0 0 16px 16px;
+  }
+  .nav .nav-link,
+  .nav .nav-login{
+    color:#f7f3e9 !important;
+  }
+  .nav .nav-link:hover,
+  .nav .nav-login:hover{
+    color:#d9bd8b !important;
+    background:rgba(255,255,255,.08);
+    border-radius:8px;
+  }
+  .nav .nav-cta{
+    background:#d9bd8b !important;
+    color:#18392d !important;
+  }
+  .mobile-toggle{
+    color:#18392d !important;
+  }
+  .nav-account{
+    background:#244b39;
+    color:#fffaf0;
+    border-color:#456b55;
+  }
+  .nav-account-initials{background:#d9bd8b;color:#18392d}
+}
