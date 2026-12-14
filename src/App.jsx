@@ -213,6 +213,8 @@ function App() {
   };
 
   const statusLabel = (status) => status === 'active' ? 'Actif' : status === 'pending_payment' ? 'En attente de paiement' : status === 'cancelled' ? 'Annulé' : 'Expiré';
+  const displayName = user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'Mon compte';
+  const displayInitials = displayName.split(/[\\s._-]+/).filter(Boolean).slice(0, 2).map(part => part[0]?.toUpperCase()).join('') || 'U';
 
   return <div className="app-shell">
     <header className="topbar">
@@ -220,7 +222,7 @@ function App() {
       <button className="mobile-toggle" onClick={() => setMobileOpen(!mobileOpen)} aria-label="Ouvrir le menu">{mobileOpen ? <X/> : <Menu/>}</button>
       <nav className={mobileOpen ? 'nav open' : 'nav'}>
         {['Accueil','Formations','Cours gratuits','Outils','Atelier','À propos'].map(item => <button key={item} className={active === item ? 'nav-link active' : 'nav-link'} onClick={() => go(item)}>{item}</button>)}
-        {user ? <><button className="nav-login" onClick={() => go('Mon espace')}><UserCircle2 size={15}/> Mon espace</button>{isAdmin && <button className="nav-login" onClick={() => go('Administration')}><ShieldCheck size={15}/> Administration</button>}<button className="nav-login" onClick={signOut}><LogOut size={15}/> Déconnexion</button></> : <><button className="nav-login" onClick={() => openAuth('login')}>Se connecter</button><button className="nav-cta" onClick={() => openAuth('signup')}>Créer un compte <ArrowRight size={16}/></button></>}
+        {user ? <><button className="nav-account" onClick={() => go('Mon espace')} aria-label={'Ouvrir le compte de ' + displayName}>{user.user_metadata?.avatar_url ? <img className="nav-account-avatar" src={user.user_metadata.avatar_url} alt=""/> : <span className="nav-account-initials">{displayInitials}</span>}<span className="nav-account-name">{displayName}</span><span className="nav-account-caret">⌄</span></button><button className="nav-login" onClick={() => go('Mon espace')}><UserCircle2 size={15}/> Mon espace</button>{isAdmin && <button className="nav-login" onClick={() => go('Administration')}><ShieldCheck size={15}/> Administration</button>}<button className="nav-login" onClick={signOut}><LogOut size={15}/> Déconnexion</button></> : <><button className="nav-login" onClick={() => openAuth('login')}>Se connecter</button><button className="nav-cta" onClick={() => openAuth('signup')}>Créer un compte <ArrowRight size={16}/></button></>}
         <button className="nav-cta" onClick={() => go('Formations')}>Découvrir les cours <ArrowRight size={16}/></button>
       </nav>
     </header>
