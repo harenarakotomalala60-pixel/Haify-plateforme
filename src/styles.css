@@ -251,3 +251,13 @@ body{background:var(--haify-ivory);color:var(--haify-ink)}
 footer{background:#142d23;color:#e9e4d9}
 footer a,footer p,footer small{color:#d0d7ce}
 @media(max-width:760px){.topbar{padding-left:16px;padding-right:16px}.nav.open{background:#fbfaf6;border:1px solid #e7e3d9;box-shadow:0 15px 30px rgba(20,40,28,.1);border-radius:9px}.hero{padding-top:44px}.stats-strip{gap:18px}.bottom-cta{margin-left:16px;margin-right:16px}}
+
+
+/* Facebook-style signed-in account chip */
+.nav-account{display:inline-flex;align-items:center;gap:9px;min-width:0;padding:5px 10px 5px 5px;border:1px solid #e3e8e1;border-radius:999px;background:#fff;color:#20392e;cursor:pointer;font:600 12px inherit;box-shadow:0 2px 8px rgba(29,58,48,.05);transition:.18s}
+.nav-account:hover{background:#f2f6f1;border-color:#cbd8cc}
+.nav-account-avatar,.nav-account-initials{width:34px;height:34px;flex:0 0 34px;border-radius:50%;object-fit:cover}
+.nav-account-initials{display:grid;place-items:center;background:#1e3b30;color:#fff8ec;font-size:12px;font-weight:800;letter-spacing:.3px}
+.nav-account-name{max-width:145px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nav-account-caret{color:#77847b;font-size:16px;margin-left:2px}
+@media(max-width:900px){.nav-account{align-self:flex-start;max-width:100%}.nav-account-name{max-width:220px}}
