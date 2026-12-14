@@ -442,3 +442,34 @@ footer a,footer p,footer small{color:#d0d7ce}
 
 .dm-message-status{display:inline-flex;align-items:center;gap:3px;margin-left:7px;color:#4381d8;font-weight:700}
 .dm-bubble.mine .dm-message-status{color:#3479d4}
+
+
+/* HAIFY private messages: larger workspace and media tools */
+.haify-dm{width:100%;max-width:1200px;min-height:72vh;margin:24px auto;padding:clamp(18px,3vw,30px)}
+.dm-conversation{min-height:66vh;display:flex;flex-direction:column}
+.dm-messages{height:clamp(420px,68vh,760px);min-height:420px;flex:1;padding:clamp(16px,3vw,28px);gap:14px}
+.dm-bubble{max-width:min(78%,680px);padding:12px 15px;font-size:15px;line-height:1.55}
+.dm-bubble p{font-size:15px}
+.dm-conversation-head{padding:15px 18px}
+.dm-conversation-head strong{font-size:16px}
+.dm-send-form{align-items:center;padding:14px;gap:9px}
+.dm-send-form input{font-size:15px;min-height:48px}
+.dm-tool-btn{flex:0 0 auto;min-width:44px;height:44px;border:0;border-radius:13px;background:#edf3ee;color:#294d3d;display:flex;align-items:center;justify-content:center;gap:2px;padding:0 9px;cursor:pointer}
+.dm-tool-btn:disabled{opacity:.5;cursor:not-allowed}
+.dm-tool-btn.recording{background:#fae8e7;color:#b52d2d;animation:dm-pulse 1.2s infinite}
+.dm-attachment{display:block;width:min(100%,420px);max-height:420px;object-fit:contain;border-radius:12px;background:#101713;margin:3px 0 8px}
+.dm-audio{display:block;width:min(100%,340px);height:42px;margin:4px 0 8px}
+.dm-recording-note{display:flex;align-items:center;gap:9px;padding:9px 16px;background:#fff3f2;color:#a83232;font-size:13px}
+.dm-recording-note span{width:9px;height:9px;border-radius:50%;background:#d33;animation:dm-pulse 1s infinite}
+@keyframes dm-pulse{50%{opacity:.45}}
+@media(max-width:600px){
+ .haify-dm{width:100%;min-height:78vh;margin:12px 0;padding:12px;border-radius:14px}
+ .dm-conversation{min-height:74vh}
+ .dm-messages{height:65vh;min-height:380px;padding:12px}
+ .dm-bubble{max-width:88%;font-size:14px}
+ .dm-send-form{gap:6px;padding:9px}
+ .dm-send-form input{padding:10px 11px;min-height:44px}
+ .dm-tool-btn{min-width:39px;width:39px;height:42px;padding:0}
+ .dm-tool-btn svg{width:17px;height:17px}
+ .dm-attachment{max-height:300px}
+}
