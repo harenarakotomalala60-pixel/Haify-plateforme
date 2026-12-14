@@ -2,7 +2,13 @@ import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {supabase} from '../lib/supabase';
 import {Search,Send,ArrowLeft,MessageCircle,Users,RefreshCw,Check,CheckCheck,Image as ImageIcon,Video,Mic,Square,Paperclip} from 'lucide-react';
 
-const MESSAGE_FIELDS='id,sender_id,recipient_id,body,created_at,delivered_at,read_at,media_url,media_type';\n\nasync function hydrateMedia(message){\n if(!message?.media_url)return message;\n const {data,error}=await supabase.storage.from('haify-private-messages').createSignedUrl(message.media_url,3600);\n return {...message,media_signed_url:error?null:data?.signedUrl||null};\n}
+const MESSAGE_FIELDS='id,sender_id,recipient_id,body,created_at,delivered_at,read_at,media_url,media_type';
+
+async function hydrateMedia(message){
+ if(!message?.media_url)return message;
+ const {data,error}=await supabase.storage.from('haify-private-messages').createSignedUrl(message.media_url,3600);
+ return {...message,media_signed_url:error?null:data?.signedUrl||null};
+}
 
 export default function DirectMessages({user,onNotice}) {
  const [friends,setFriends]=useState([]),[people,setPeople]=useState([]),[query,setQuery]=useState('');
@@ -102,7 +108,7 @@ export default function DirectMessages({user,onNotice}) {
    <div className="dm-messages">{loading?<p className="empty-state">Chargement des messages…</p>:messages.length?messages.map(m=><article key={m.id} className={m.sender_id===user.id?'dm-bubble mine':'dm-bubble'}>
     {m.media_type==='image'&&m.media_url&&<a href={m.media_signed_url} target="_blank" rel="noreferrer"><img className="dm-attachment" src={m.media_signed_url} alt="Photo reçue"/></a>}
     {m.media_type==='video'&&m.media_url&&<video className="dm-attachment" src={m.media_signed_url} controls playsInline preload="metadata"/>}
-    {m.media_type==='audio'&&m.media_url&&<audio className="dm-audio" src={m.media_url} controls preload="metadata"/>}
+    {m.media_type==='audio'&&m.media_url&&<audio className="dm-audio" src={m.media_signed_url} controls preload="metadata"/>}
     {m.body&&<p>{m.body}</p>}<small>{new Date(m.created_at).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})}{m.sender_id===user.id&&<span className="dm-message-status" title={m.read_at?'Vu':m.delivered_at?'Reçu':'Envoyé'}>{m.read_at?<><CheckCheck size={14}/> Vu</>:m.delivered_at?<><CheckCheck size={14}/> Reçu</>:<><Check size={14}/> Envoyé</>}</span>}</small>
    </article>):<p className="empty-state">Aucun message. Envoyez le premier !</p>}</div>
    <form className="dm-send-form" onSubmit={send}>
