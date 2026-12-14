@@ -393,3 +393,12 @@ footer a,footer p,footer small{color:#d0d7ce}
 .domain-modal label.primary-btn{margin:10px 0;cursor:pointer}
 .domain-modal .full-btn{width:100%;justify-content:center;margin-top:14px}
 @media(max-width:760px){.social-media{max-height:430px}.social-composer .story-add{padding:9px 10px}.social-post footer button small{display:none}}
+
+
+/* Founder-only HAIFY identity mark */
+.verified-blue{color:#2588ed;fill:#2588ed;stroke:#fff;stroke-width:2.5;vertical-align:middle;flex:0 0 auto}
+.founder-title{display:inline-flex;align-items:center;margin-left:6px;padding:3px 7px;border-radius:5px;background:#e9f2fc;color:#246bb0;font-size:9px;font-weight:800;letter-spacing:.08em;line-height:1.2;vertical-align:middle}
+.founder-mark,.account-founder-mark{display:inline-flex;align-items:center;gap:3px;margin-left:6px;vertical-align:middle}
+.account-founder-mark{margin-left:10px}
+.nav-account .founder-title{margin-left:5px}
+@media(max-width:600px){.nav-account-name{max-width:180px}.founder-mark{gap:2px}}
