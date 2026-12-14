@@ -438,3 +438,7 @@ footer a,footer p,footer small{color:#d0d7ce}
 .dm-send-form{display:flex;gap:8px;padding:11px;background:#fff;border-top:1px solid #e6ebe5}
 .dm-send-form input{background:#f0f3ef;border-radius:24px;padding:12px 15px}
 @media(max-width:600px){.haify-dm{padding:14px;border-radius:17px}.dm-search{flex-wrap:wrap}.dm-search input{min-width:calc(100% - 40px)}.dm-search .primary-btn{width:100%;justify-content:center}.dm-messages{height:55vh}}
+
+
+.dm-message-status{display:inline-flex;align-items:center;gap:3px;margin-left:7px;color:#4381d8;font-weight:700}
+.dm-bubble.mine .dm-message-status{color:#3479d4}
