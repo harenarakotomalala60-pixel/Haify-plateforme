@@ -144,7 +144,7 @@ function App() {
     if (!supabase) { setNotice('La connexion Supabase n’est pas configurée.'); return; }
     setBusy(true);
     try {
-      const { error } = await supabase.auth.resetPasswordForEmail(targetEmail, { redirectTo: window.location.origin });
+      const { error } = await supabase.auth.resetPasswordForEmail(targetEmail, { redirectTo: 'https://haify-plateforme.vercel.app/' });
       if (error) throw error;
       setNotice('Si cette adresse correspond à un compte HAIFY, un lien de réinitialisation vient d’être envoyé. Consultez aussi les courriers indésirables.');
       setAuthOpen(false);
