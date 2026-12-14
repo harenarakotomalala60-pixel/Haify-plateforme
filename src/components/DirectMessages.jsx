@@ -63,7 +63,7 @@ export default function DirectMessages({user,onNotice}) {
   const storedPath=path;
   const body=caption.trim()||(kind==='audio'?'Message vocal':kind==='video'?'Vidéo':'Photo');
   const {data,error}=await supabase.from('haify_direct_messages').insert({sender_id:user.id,recipient_id:selected.id,body,media_url:storedPath,media_type:kind}).select(MESSAGE_FIELDS).single();
-  if(error)onNotice('Envoi impossible : '+error.message);else setMessages(v=>[...v,await hydrateMedia(data)]);
+  if(error)onNotice('Envoi impossible : '+error.message);else {const hydrated=await hydrateMedia(data);setMessages(v=>[...v,hydrated]);}
   setBusy(false);
  };
  const send=async e=>{
@@ -100,8 +100,8 @@ export default function DirectMessages({user,onNotice}) {
   <header className="haify-dm-heading"><div><div className="eyebrow">MESSAGERIE PRIVÉE</div><h2><MessageCircle size={22}/> Messages entre membres</h2><p>Échangez directement avec les membres de HAIFY.</p></div><button className="dm-refresh" onClick={loadFriends} aria-label="Actualiser"><RefreshCw size={17}/></button></header>
   {selected?<div className="dm-conversation"><div className="dm-conversation-head"><button onClick={()=>setSelected(null)} aria-label="Retour"><ArrowLeft size={19}/></button><div className="dm-person-avatar">{(selected.full_name||'M').slice(0,1).toUpperCase()}</div><strong>{selected.full_name||'Membre HAIFY'}</strong></div>
    <div className="dm-messages">{loading?<p className="empty-state">Chargement des messages…</p>:messages.length?messages.map(m=><article key={m.id} className={m.sender_id===user.id?'dm-bubble mine':'dm-bubble'}>
-    {m.media_type==='image'&&m.media_url&&<a href={m.media_url} target="_blank" rel="noreferrer"><img className="dm-attachment" src={m.media_signed_url} alt="Photo reçue"/></a>}
-    {m.media_type==='video'&&m.media_url&&<video className="dm-attachment" src={m.media_url} controls playsInline preload="metadata"/>}
+    {m.media_type==='image'&&m.media_url&&<a href={m.media_signed_url} target="_blank" rel="noreferrer"><img className="dm-attachment" src={m.media_signed_url} alt="Photo reçue"/></a>}
+    {m.media_type==='video'&&m.media_url&&<video className="dm-attachment" src={m.media_signed_url} controls playsInline preload="metadata"/>}
     {m.media_type==='audio'&&m.media_url&&<audio className="dm-audio" src={m.media_url} controls preload="metadata"/>}
     {m.body&&<p>{m.body}</p>}<small>{new Date(m.created_at).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})}{m.sender_id===user.id&&<span className="dm-message-status" title={m.read_at?'Vu':m.delivered_at?'Reçu':'Envoyé'}>{m.read_at?<><CheckCheck size={14}/> Vu</>:m.delivered_at?<><CheckCheck size={14}/> Reçu</>:<><Check size={14}/> Envoyé</>}</span>}</small>
    </article>):<p className="empty-state">Aucun message. Envoyez le premier !</p>}</div>
