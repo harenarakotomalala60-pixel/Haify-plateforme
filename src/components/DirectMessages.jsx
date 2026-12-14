@@ -120,8 +120,8 @@ export default function DirectMessages({user,onNotice}) {
    <form className="dm-send-form" onSubmit={send}>
     <input value={draft} onChange={e=>setDraft(e.target.value)} maxLength={4000} placeholder="Écrire un message…" aria-label="Votre message"/>
     <input ref={fileRef} type="file" accept="image/*,video/*" hidden onChange={chooseFile}/>
-    <button type="button" className="dm-tool-btn" title="Envoyer une photo ou vidéo" aria-label="Envoyer une photo ou vidéo" disabled={busy} onClick={()=>fileRef.current?.click()}><Paperclip size={19}/><ImageIcon size={17}/><Video size={17}/></button>
-    <button type="button" className={recording?'dm-tool-btn recording':'dm-tool-btn'} title={recording?'Arrêter le vocal':'Enregistrer un message vocal'} aria-label={recording?'Arrêter le vocal':'Enregistrer un message vocal'} disabled={busy} onClick={toggleRecording}>{recording?<Square size={18}/>:<Mic size={19}/>}</button>
+    <button type="button" className="dm-tool-btn" title="Envoyer une photo ou vidéo" aria-label="Envoyer une photo ou vidéo" disabled={busy} onClick={()=>fileRef.current?.click()}><Paperclip size={17}/><ImageIcon size={16}/><Video size={16}/><span>Photo / vidéo</span></button>
+    <button type="button" className={recording?'dm-tool-btn recording':'dm-tool-btn'} title={recording?'Arrêter le vocal':'Enregistrer un message vocal'} aria-label={recording?'Arrêter le vocal':'Enregistrer un message vocal'} disabled={busy} onClick={toggleRecording}>{recording?<Square size={18}/>:<Mic size={19}/>}<span>{recording?'Arrêter':'Vocal'}</span></button>
     <button className="primary-btn" disabled={busy||!draft.trim()} aria-label="Envoyer"><Send size={17}/></button>
    </form>
    {recording&&<div className="dm-recording-note"><span/> Enregistrement vocal en cours… Appuyez sur le carré pour envoyer.</div>}
