@@ -220,7 +220,7 @@ function App() {
           <div className="art-stamp">H<span>.</span></div>
         </div>
       </section>
-      <section className="stats-strip"><div><strong>06</strong><span>mois par parcours</span></div><div><strong>06</strong><span>domaines disponibles</span></div><div><strong>03 $</strong><span>par domaine / mois</span></div><p>96 leçons, 42 évaluations et un tuteur IA pédagogique.</p></section>
+      <section className="stats-strip"><div><strong>06</strong><span>mois par parcours</span></div><div><strong>07</strong><span>domaines disponibles</span></div><div><strong>03 $</strong><span>par domaine / mois</span></div><p>112 leçons, 49 évaluations et un tuteur IA pédagogique.</p></section>
       <section className="section domains-section">
         <div className="section-heading"><div><div className="eyebrow">CHOISISSEZ VOTRE CHEMIN</div><h2>Explorez nos domaines.</h2></div><button className="text-btn" onClick={() => go('Formations')}>Toutes les formations <ArrowRight size={16}/></button></div>
         <div className="domain-grid">{domains.slice(0,3).map(d => <DomainCard key={d.slug} domain={d} onClick={() => enroll(d)}/>)}</div>
