@@ -8,6 +8,7 @@ on:
       - 'package.json'
       - 'capacitor.config.ts'
       - 'src/components/DirectMessages.jsx'
+      - 'haify-logo.svg'
       - '.github/workflows/android-apk.yml'
 
 permissions:
@@ -45,32 +46,50 @@ jobs:
         run: |
           npx cap add android
 
-      - name: Apply official HAIFY launcher icon
+      - name: Apply official HAIFY website vector logo
         run: |
           set -euo pipefail
-          base64 -d haify-icon.jpg.b64 > /tmp/haify-icon.jpg
-          python -m pip install --quiet Pillow
+          python -m pip install --quiet Pillow CairoSVG
           python - <<'PY'
-          from PIL import Image, ImageOps
-          source = Image.open("/tmp/haify-icon.jpg").convert("RGB")
+          import io, os
+          import cairosvg
+          from PIL import Image, ImageDraw
+          svg = open("haify-logo.svg", "rb").read()
+          forest = (29, 58, 48, 255)
+          # Render the exact inline SVG used by the website at high resolution.
+          mark = Image.open(io.BytesIO(cairosvg.svg2png(bytestring=svg, output_width=1024, output_height=1024))).convert("RGBA")
+          os.makedirs("/tmp/haify-icons", exist_ok=True)
           for density, size in [("mdpi",48),("hdpi",72),("xhdpi",96),("xxhdpi",144),("xxxhdpi",192)]:
               folder = f"android/app/src/main/res/mipmap-{density}"
-              import os
               os.makedirs(folder, exist_ok=True)
-              icon = ImageOps.fit(source, (size,size), method=Image.Resampling.LANCZOS)
-              icon.save(f"{folder}/ic_launcher.png")
-              icon.save(f"{folder}/ic_launcher_round.png")
+              # Legacy launcher icon: solid website forest background + exact vector mark.
+              canvas = Image.new("RGBA", (size,size), forest)
+              icon_mark = mark.resize((size,size), Image.Resampling.LANCZOS)
+              canvas.alpha_composite(icon_mark)
+              canvas.convert("RGB").save(f"{folder}/ic_launcher.png", optimize=True)
+              canvas.convert("RGB").save(f"{folder}/ic_launcher_round.png", optimize=True)
+          # Adaptive icon foreground: keep the artwork inside Android's safe zone.
+          safe = mark.resize((768,768), Image.Resampling.LANCZOS)
+          foreground = Image.new("RGBA", (1024,1024), (0,0,0,0))
+          foreground.alpha_composite(safe, (128,128))
+          os.makedirs("android/app/src/main/res/drawable-nodpi", exist_ok=True)
+          foreground.save("android/app/src/main/res/drawable-nodpi/haify_launcher_foreground.png", optimize=True)
           PY
-          mkdir -p android/app/src/main/res/drawable-nodpi android/app/src/main/res/mipmap-anydpi-v26
-          cp /tmp/haify-icon.jpg android/app/src/main/res/drawable-nodpi/haify_launcher_foreground.jpg
+          mkdir -p android/app/src/main/res/mipmap-anydpi-v26
           cat > android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml <<'EOF'
           <?xml version="1.0" encoding="utf-8"?>
           <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-              <background android:drawable="@android:color/black"/>
+              <background android:drawable="@color/haify_launcher_background"/>
               <foreground android:drawable="@drawable/haify_launcher_foreground"/>
           </adaptive-icon>
           EOF
           cp android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+          mkdir -p android/app/src/main/res/values
+          cat > android/app/src/main/res/values/haify_launcher_colors.xml <<'EOF'
+          <resources>
+              <color name="haify_launcher_background">#1D3A30</color>
+          </resources>
+          EOF
 
       - name: Sync Capacitor
         run: npx cap sync android
