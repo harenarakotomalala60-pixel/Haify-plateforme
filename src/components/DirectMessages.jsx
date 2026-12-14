@@ -54,6 +54,12 @@ export default function DirectMessages({user,onNotice}) {
     if(m.sender_id===selected.id){hydrateMedia(m).then(hydrated=>setMessages(v=>v.some(x=>x.id===m.id)?v:[...v,{...hydrated,delivered_at:new Date().toISOString(),read_at:new Date().toISOString()}]));
      supabase.rpc('haify_mark_messages_delivered',{message_ids:[m.id]});
      supabase.from('haify_direct_messages').update({read_at:new Date().toISOString()}).eq('id',m.id);}
+   })
+   .on('postgres_changes',{event:'UPDATE',schema:'public',table:'haify_direct_messages',filter:'sender_id=eq.'+user.id},payload=>{
+    const updated=payload.new;
+    if(updated.recipient_id===selected.id){
+     setMessages(v=>v.map(m=>m.id===updated.id?{...m,delivered_at:updated.delivered_at,read_at:updated.read_at}:m));
+    }
    }).subscribe();
   return()=>{supabase.removeChannel(channel);};
  },[selected?.id,user.id]);
