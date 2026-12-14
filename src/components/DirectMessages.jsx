@@ -92,20 +92,48 @@ export default function DirectMessages({user,onNotice}) {
   uploadAndSend(file,kind);e.target.value='';
  };
  const toggleRecording=async()=>{
-  if(recording){recorderRef.current?.stop();setRecording(false);return;}
-  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){onNotice('Les messages vocaux ne sont pas pris en charge par ce navigateur.');return;}
+  if(recording){
+   try{if(recorderRef.current&&recorderRef.current.state!=='inactive')recorderRef.current.stop();}
+   catch(err){onNotice('Impossible d’arrêter le vocal : '+(err?.message||'erreur inconnue'));}
+   setRecording(false);
+   return;
+  }
+  if(!selected){onNotice('Ouvrez une conversation avant d’enregistrer un vocal.');return;}
+  if(!window.isSecureContext){onNotice('Le microphone nécessite une connexion HTTPS sécurisée.');return;}
+  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){onNotice('Les messages vocaux ne sont pas pris en charge par ce navigateur ou cette version de HAIFY.');return;}
+  let stream;
   try{
-   const stream=await navigator.mediaDevices.getUserMedia({audio:true});
-   const mime=MediaRecorder.isTypeSupported('audio/webm;codecs=opus')?'audio/webm;codecs=opus':'audio/webm';
-   const recorder=new MediaRecorder(stream,{mimeType:mime});recorderRef.current=recorder;chunksRef.current=[];
-   recorder.ondataavailable=e=>{if(e.data.size)chunksRef.current.push(e.data);};
+   stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+   const candidates=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg;codecs=opus','audio/ogg'];
+   const mime=candidates.find(type=>MediaRecorder.isTypeSupported?.(type));
+   const recorder=mime?new MediaRecorder(stream,{mimeType:mime}):new MediaRecorder(stream);
+   recorderRef.current=recorder;
+   chunksRef.current=[];
+   recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunksRef.current.push(e.data);};
+   recorder.onerror=e=>{
+    stream.getTracks().forEach(t=>t.stop());
+    setRecording(false);
+    onNotice('Erreur pendant l’enregistrement vocal : '+(e.error?.message||'enregistrement interrompu'));
+   };
    recorder.onstop=async()=>{
     stream.getTracks().forEach(t=>t.stop());
-    const blob=new Blob(chunksRef.current,{type:recorder.mimeType||'audio/webm'});
-    if(blob.size)await uploadAndSend(new File([blob],'message-vocal.webm',{type:blob.type}),'audio');
+    setRecording(false);
+    const type=recorder.mimeType||chunksRef.current[0]?.type||'audio/webm';
+    const blob=new Blob(chunksRef.current,{type});
+    chunksRef.current=[];
+    if(!blob.size){onNotice('Aucun son enregistré. Vérifiez le microphone puis réessayez.');return;}
+    const ext=type.includes('mp4')?'m4a':type.includes('ogg')?'ogg':'webm';
+    try{await uploadAndSend(new File([blob],'message-vocal.'+ext,{type}),'audio');}
+    catch(err){onNotice('Envoi du vocal impossible : '+(err?.message||'erreur inconnue'));}
    };
-   recorder.start();setRecording(true);
-  }catch(err){onNotice('Microphone inaccessible : vérifiez son autorisation.');}
+   recorder.start(250);
+   setRecording(true);
+  }catch(err){
+   if(stream)stream.getTracks().forEach(t=>t.stop());
+   const reason=err?.name==='NotAllowedError'?'Autorisez le microphone dans les paramètres du navigateur ou du téléphone.':err?.name==='NotFoundError'?'Aucun microphone disponible sur cet appareil.':(err?.message||'erreur inconnue');
+   onNotice('Microphone inaccessible : '+reason);
+   setRecording(false);
+  }
  };
  const open=person=>loadConversation(person);
  return <section className="haify-dm">
