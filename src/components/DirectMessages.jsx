@@ -6,9 +6,20 @@ const MESSAGE_FIELDS='id,sender_id,recipient_id,body,created_at,delivered_at,rea
 
 async function hydrateMedia(message){
  if(!message?.media_url)return message;
- const {data,error}=await supabase.storage.from('haify-private-messages').createSignedUrl(message.media_url,3600);
- return {...message,media_signed_url:error?null:data?.signedUrl||null};
+ try{
+  const {data,error}=await supabase.storage.from('haify-private-messages').createSignedUrl(message.media_url,3600);
+  return {...message,media_signed_url:error?null:data?.signedUrl||null,media_error:error?.message||null};
+ }catch(error){
+  return {...message,media_signed_url:null,media_error:error?.message||'Lien du fichier indisponible'};
+ }
 }
+
+const MIME_BY_EXT={
+ jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',gif:'image/gif',
+ mp4:'video/mp4',webm:'video/webm',mov:'video/quicktime',m4v:'video/mp4',
+ ogg:'audio/ogg',oga:'audio/ogg',m4a:'audio/mp4',mp3:'audio/mpeg',wav:'audio/wav'
+};
+const ALLOWED_MEDIA_TYPES=new Set(Object.values(MIME_BY_EXT));
 
 export default function DirectMessages({user,onNotice}) {
  const [friends,setFriends]=useState([]),[people,setPeople]=useState([]),[query,setQuery]=useState('');
@@ -66,29 +77,57 @@ export default function DirectMessages({user,onNotice}) {
  const uploadAndSend=async(file,kind,caption='')=>{
   if(!selected||busy)return;
   const max=kind==='video'?25*1024*1024:kind==='audio'?10*1024*1024:12*1024*1024;
+  if(!file||!file.size){onNotice('Le fichier sélectionné est vide ou inaccessible.');return;}
   if(file.size>max){onNotice('Fichier trop volumineux. Limite : '+(kind==='video'?25:kind==='audio'?10:12)+' Mo.');return;}
+  const ext=(file.name?.split('.').pop()||(kind==='audio'?'webm':kind==='video'?'mp4':'jpg')).replace(/[^a-z0-9]/gi,'').toLowerCase();
+  let contentType=(file.type||'').toLowerCase();
+  if(!contentType||contentType==='application/octet-stream')contentType=MIME_BY_EXT[ext]||'';
+  if(contentType==='image/jpg')contentType='image/jpeg';
+  if(!ALLOWED_MEDIA_TYPES.has(contentType)||!contentType.startsWith(kind==='audio'?'audio/':kind==='video'?'video/':'image/')){
+   onNotice('Format non pris en charge. Utilisez une image JPEG/PNG/WEBP/GIF, une vidéo MP4/WEBM/MOV ou un vocal WEBM/OGG/M4A/MP3/WAV.');
+   return;
+  }
   setBusy(true);
-  const ext=(file.name?.split('.').pop()|| (kind==='audio'?'webm':kind==='video'?'mp4':'jpg')).replace(/[^a-z0-9]/gi,'').toLowerCase();
-  const path=user.id+'/'+selected.id+'/messages/'+Date.now()+'-'+Math.random().toString(36).slice(2)+'.'+ext;
-  const {error:upError}=await supabase.storage.from('haify-private-messages').upload(path,file,{contentType:file.type||undefined,upsert:false});
-  if(upError){onNotice('Envoi du fichier impossible : '+upError.message);setBusy(false);return;}
-  const storedPath=path;
-  const body=caption.trim()||(kind==='audio'?'Message vocal':kind==='video'?'Vidéo':'Photo');
-  const {data,error}=await supabase.from('haify_direct_messages').insert({sender_id:user.id,recipient_id:selected.id,body,media_url:storedPath,media_type:kind}).select(MESSAGE_FIELDS).single();
-  if(error)onNotice('Envoi impossible : '+error.message);else {const hydrated=await hydrateMedia(data);setMessages(v=>[...v,hydrated]);}
-  setBusy(false);
+  let uploadedPath=null;
+  try{
+   const path=user.id+'/'+selected.id+'/messages/'+Date.now()+'-'+Math.random().toString(36).slice(2)+'.'+ext;
+   const {error:upError}=await supabase.storage.from('haify-private-messages').upload(path,file,{contentType,upsert:false});
+   if(upError)throw upError;
+   uploadedPath=path;
+   const body=caption.trim()||(kind==='audio'?'Message vocal':kind==='video'?'Vidéo':'Photo');
+   const {data,error}=await supabase.from('haify_direct_messages').insert({sender_id:user.id,recipient_id:selected.id,body,media_url:path,media_type:kind}).select(MESSAGE_FIELDS).single();
+   if(error)throw error;
+   const hydrated=await hydrateMedia(data);
+   setMessages(v=>v.some(m=>m.id===hydrated.id)?v:[...v,hydrated]);
+   if(hydrated.media_error)onNotice('Fichier envoyé, mais son aperçu n’a pas pu être chargé : '+hydrated.media_error);
+  }catch(error){
+   if(uploadedPath){
+    try{await supabase.storage.from('haify-private-messages').remove([uploadedPath]);}catch(_cleanupError){}
+   }
+   onNotice('Envoi du fichier impossible : '+(error?.message||'erreur inconnue'));
+  }finally{
+   setBusy(false);
+  }
  };
  const send=async e=>{
   e.preventDefault();const body=draft.trim();if(!body||!selected||busy)return;
   setBusy(true);
-  const {data,error}=await supabase.from('haify_direct_messages').insert({sender_id:user.id,recipient_id:selected.id,body}).select(MESSAGE_FIELDS).single();
-  if(error)onNotice('Envoi impossible : '+error.message);else{setMessages(v=>[...v,data]);setDraft('');}
-  setBusy(false);
+  try{
+   const {data,error}=await supabase.from('haify_direct_messages').insert({sender_id:user.id,recipient_id:selected.id,body}).select(MESSAGE_FIELDS).single();
+   if(error)throw error;
+   setMessages(v=>v.some(m=>m.id===data.id)?v:[...v,data]);setDraft('');
+  }catch(error){
+   onNotice('Envoi impossible : '+(error?.message||'erreur inconnue'));
+  }finally{
+   setBusy(false);
+  }
  };
  const chooseFile=e=>{
   const file=e.target.files?.[0];if(!file)return;
-  const kind=file.type.startsWith('video/')?'video':file.type.startsWith('image/')?'image':null;
-  if(!kind){onNotice('Choisissez une photo ou une vidéo.');e.target.value='';return;}
+  const ext=(file.name?.split('.').pop()||'').toLowerCase();
+  const type=(file.type||MIME_BY_EXT[ext]||'').toLowerCase();
+  const kind=type.startsWith('video/')?'video':type.startsWith('image/')?'image':null;
+  if(!kind){onNotice('Choisissez une photo ou une vidéo dans un format pris en charge.');e.target.value='';return;}
   uploadAndSend(file,kind);e.target.value='';
  };
  const toggleRecording=async()=>{
