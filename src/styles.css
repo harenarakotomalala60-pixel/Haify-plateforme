@@ -473,3 +473,17 @@ footer a,footer p,footer small{color:#d0d7ce}
  .dm-tool-btn svg{width:17px;height:17px}
  .dm-attachment{max-height:300px}
 }
+
+
+/* Temporary private access gate */
+.haify-access-gate{min-height:100dvh;display:grid;place-items:center;padding:24px;background:linear-gradient(145deg,#142f25,#244b38);font-family:'DM Sans',sans-serif}
+.haify-access-card{width:min(100%,470px);padding:clamp(24px,5vw,42px);border-radius:24px;background:#fffdf8;box-shadow:0 24px 70px #071a1280;color:#203c30}
+.gate-mark{width:58px;height:58px;display:grid;place-items:center;border-radius:17px;background:#1b4935;color:#f4e9d5;font:700 42px Georgia,serif;margin-bottom:22px}
+.haify-access-card h1{font:700 clamp(27px,5vw,36px)/1.12 'Playfair Display',Georgia,serif;margin:9px 0 12px}
+.haify-access-card>p{color:#64766b;line-height:1.6}
+.haify-access-card form{display:grid;gap:14px;margin:24px 0 12px}
+.haify-access-card label{display:grid;gap:7px;font-size:13px;font-weight:700}
+.haify-access-card input{width:100%;padding:13px 14px;border:1px solid #dce5dc;border-radius:11px;background:#fff;font:14px 'DM Sans';color:#203c30}
+.haify-access-card form .primary-btn{width:100%;justify-content:center;padding:13px}
+.haify-access-card small{display:block;margin-top:18px;color:#89958d;font-size:11px}
+.haify-access-card .gate-notice{padding:10px 12px;border-radius:10px;background:#f1f5ef;color:#365943;font-size:13px}
