@@ -487,3 +487,8 @@ footer a,footer p,footer small{color:#d0d7ce}
 .haify-access-card form .primary-btn{width:100%;justify-content:center;padding:13px}
 .haify-access-card small{display:block;margin-top:18px;color:#89958d;font-size:11px}
 .haify-access-card .gate-notice{padding:10px 12px;border-radius:10px;background:#f1f5ef;color:#365943;font-size:13px}
+
+/* Make private-message media controls explicit and visible on phones */
+.dm-send-form .dm-tool-btn{white-space:nowrap;font-size:12px;font-weight:700;min-width:max-content;padding:0 11px}
+.dm-send-form .dm-tool-btn span{display:inline}
+@media(max-width:600px){.dm-send-form{display:flex;flex-wrap:wrap;gap:7px}.dm-send-form>input:not([type=file]){flex:1 1 calc(100% - 58px);width:calc(100% - 58px)}.dm-send-form .dm-tool-btn{flex:1 1 auto;justify-content:center;min-width:0;padding:0 8px}.dm-send-form .primary-btn{flex:0 0 44px;justify-content:center}}
