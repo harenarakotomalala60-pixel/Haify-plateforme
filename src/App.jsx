@@ -111,7 +111,19 @@ function App() {
       }
       setPassword('');
     } catch (error) {
-      setNotice(error.message || 'Une erreur est survenue.');
+      const code = error?.code || error?.name || '';
+      const message = String(error?.message || '');
+      if (authMode === 'signup' && (code === 'user_already_exists' || /already registered|user already exists/i.test(message))) {
+        setAuthMode('login');
+        setShowPassword(false);
+        setNotice('Cette adresse e-mail possède déjà un compte HAIFY. Connectez-vous avec cette adresse ou utilisez « Mot de passe oublié ? » si nécessaire.');
+      } else if (/password should be at least|weak password|password is too short/i.test(message)) {
+        setNotice('Le mot de passe doit contenir au moins 8 caractères. Choisissez un mot de passe plus long.');
+      } else if (/invalid email/i.test(message)) {
+        setNotice('Cette adresse e-mail ne semble pas valide. Vérifiez son orthographe.');
+      } else {
+        setNotice(message || 'Une erreur est survenue. Réessayez.');
+      }
     } finally { setBusy(false); }
   };
 
